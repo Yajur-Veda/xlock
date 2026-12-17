@@ -1,33 +1,33 @@
 /* ==========================================================================
-   X Lock — Figma Portfolio Design Theme
-   Deep Obsidian Indigo, Cosmic Orbital Rings, Iridescent Spheres & Prisms
+   X Lock — Juventus Bianconeri Black & White Theme
+   Pure Pitch Black, Stark White, Monochrome Silver & Bianconeri Stripes
    ========================================================================== */
 
 :root {
-  --bg-deep: #0b0d1e;
-  --bg-darker: #070814;
-  --bg-card: rgba(20, 25, 52, 0.65);
-  --bg-card-active: rgba(28, 35, 72, 0.85);
-  --bg-card-hover: rgba(30, 38, 78, 0.75);
-  --bg-dock: rgba(24, 29, 60, 0.75);
+  --bg-deep: #000000;
+  --bg-darker: #050505;
+  --bg-card: rgba(16, 16, 16, 0.86);
+  --bg-card-active: rgba(26, 26, 26, 0.96);
+  --bg-card-hover: rgba(30, 30, 30, 0.92);
+  --bg-dock: rgba(14, 14, 14, 0.88);
 
   --text-main: #ffffff;
-  --text-muted: #9ba8c7;
-  --text-dim: #657396;
+  --text-muted: #b0b0b0;
+  --text-dim: #737373;
 
-  --accent-purple: #8b5cf6;
-  --accent-indigo: #6366f1;
-  --accent-pink: #ec4899;
-  --accent-cyan: #38bdf8;
-  --accent-teal: #2dd4bf;
+  --accent-purple: #ffffff;
+  --accent-indigo: #e5e5e5;
+  --accent-pink: #d4d4d4;
+  --accent-cyan: #ffffff;
+  --accent-teal: #e5e5e5;
 
-  --gradient-primary: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
-  --gradient-glow: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(168, 85, 247, 0.3));
-  --gradient-orb: radial-gradient(circle at 35% 35%, #c084fc, #7c3aed 50%, #1e1b4b 90%);
+  --gradient-primary: linear-gradient(135deg, #ffffff 0%, #e5e5e5 55%, #a3a3a3 100%);
+  --gradient-glow: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+  --gradient-orb: radial-gradient(circle at 35% 35%, #ffffff, #525252 50%, #000000 90%);
 
-  --border-glass: rgba(255, 255, 255, 0.08);
-  --border-focus: rgba(139, 92, 246, 0.45);
-  --border-cyan: rgba(56, 189, 248, 0.4);
+  --border-glass: rgba(255, 255, 255, 0.14);
+  --border-focus: rgba(255, 255, 255, 0.55);
+  --border-cyan: rgba(255, 255, 255, 0.45);
 
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
@@ -74,7 +74,7 @@ body {
   width: 380px;
   height: 380px;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, rgba(192, 132, 252, 0.35), rgba(124, 58, 237, 0.15) 60%, transparent 80%);
+  background: radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03) 60%, transparent 80%);
   filter: blur(40px);
 }
 
@@ -86,7 +86,7 @@ body {
   width: 500px;
   height: 500px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.22), rgba(236, 72, 153, 0.12) 50%, transparent 75%);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02) 50%, transparent 75%);
   filter: blur(60px);
 }
 
@@ -95,7 +95,7 @@ body {
   position: fixed;
   pointer-events: none;
   z-index: 1;
-  filter: drop-shadow(0 0 20px rgba(99, 102, 241, 0.35));
+  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.2));
   animation: float-gem 18s ease-in-out infinite alternate;
 }
 
@@ -161,7 +161,7 @@ body {
 .dock-item.active {
   background: var(--gradient-primary);
   color: #ffffff;
-  box-shadow: 0 0 16px rgba(168, 85, 247, 0.5);
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.5);
 }
 
 .dock-item-tooltip {
@@ -213,7 +213,7 @@ body {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  box-shadow: 0 0 16px rgba(139, 92, 246, 0.4);
+  box-shadow: 0 0 16px rgba(255, 255, 255, 0.4);
 }
 
 .header-brand-name {
@@ -248,13 +248,13 @@ body {
   padding: 9px 22px;
   border-radius: var(--radius-pill);
   text-decoration: none;
-  box-shadow: 0 4px 18px rgba(168, 85, 247, 0.35);
+  box-shadow: 0 4px 18px rgba(255, 255, 255, 0.35);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .header-cta-pill:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 24px rgba(168, 85, 247, 0.5);
+  box-shadow: 0 6px 24px rgba(255, 255, 255, 0.5);
 }
 
 /* --- Main Layout Container --- */
@@ -294,7 +294,7 @@ body {
 }
 
 .hero-pill-sparkle {
-  color: #c084fc;
+  color: #d4d4d4;
 }
 
 .hero-heading {
@@ -306,7 +306,7 @@ body {
 }
 
 .hero-heading .gradient-word {
-  background: linear-gradient(135deg, #c084fc 0%, #ec4899 50%, #38bdf8 100%);
+  background: linear-gradient(135deg, #d4d4d4 0%, #a3a3a3 50%, #ffffff 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -343,13 +343,13 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 6px 24px rgba(139, 92, 246, 0.4);
+  box-shadow: 0 6px 24px rgba(255, 255, 255, 0.4);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-pill-gradient:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(139, 92, 246, 0.55);
+  box-shadow: 0 8px 30px rgba(255, 255, 255, 0.55);
 }
 
 .btn-pill-dark {
@@ -394,9 +394,9 @@ body {
 }
 
 .copy-mini-btn {
-  background: rgba(139, 92, 246, 0.2);
-  border: 1px solid rgba(139, 92, 246, 0.4);
-  color: #c084fc;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #d4d4d4;
   font-size: 0.78rem;
   font-weight: 600;
   padding: 4px 12px;
@@ -406,14 +406,14 @@ body {
 }
 
 .copy-mini-btn:hover {
-  background: #8b5cf6;
+  background: #ffffff;
   color: #fff;
 }
 
 .copy-mini-btn.copied {
   background: var(--accent-teal);
   border-color: var(--accent-teal);
-  color: #0b0d1e;
+  color: #000000;
 }
 
 /* --- Hero Right: Cosmic Orbital Planetary System --- */
@@ -440,7 +440,7 @@ body {
 .orbital-planet {
   position: absolute;
   border-radius: 50%;
-  box-shadow: 0 0 25px rgba(168, 85, 247, 0.5);
+  box-shadow: 0 0 25px rgba(255, 255, 255, 0.5);
   animation: float-gem 14s ease-in-out infinite alternate;
 }
 
@@ -457,7 +457,7 @@ body {
   height: 48px;
   bottom: 20%;
   left: 10%;
-  background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7 60%, #082f49 90%);
+  background: radial-gradient(circle at 30% 30%, #ffffff, #0284c7 60%, #082f49 90%);
   animation-duration: 18s;
   animation-direction: alternate-reverse;
 }
@@ -482,7 +482,7 @@ body {
   padding: 24px 28px;
   box-shadow: 
     0 16px 40px rgba(0, 0, 0, 0.6),
-    0 0 35px rgba(139, 92, 246, 0.25);
+    0 0 35px rgba(255, 255, 255, 0.25);
   max-width: 320px;
   text-align: left;
 }
@@ -491,8 +491,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(45, 212, 191, 0.15);
-  border: 1px solid rgba(45, 212, 191, 0.3);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   color: var(--accent-teal);
   font-size: 0.75rem;
   font-weight: 600;
@@ -588,7 +588,7 @@ body {
   background: var(--gradient-primary);
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 4px 16px rgba(168, 85, 247, 0.35);
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.35);
 }
 
 /* Floating 3D Card Deck */
@@ -615,7 +615,7 @@ body {
 
 .showcase-card:hover {
   background: var(--bg-card-hover);
-  border-color: rgba(139, 92, 246, 0.3);
+  border-color: rgba(255, 255, 255, 0.3);
   transform: translateY(-4px);
 }
 
@@ -624,7 +624,7 @@ body {
   border-color: var(--accent-purple);
   box-shadow: 
     0 16px 40px rgba(0, 0, 0, 0.6),
-    0 0 30px rgba(139, 92, 246, 0.3);
+    0 0 30px rgba(255, 255, 255, 0.3);
   transform: translateY(-6px) scale(1.02);
 }
 
@@ -633,7 +633,7 @@ body {
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--accent-cyan);
-  background: rgba(56, 189, 248, 0.12);
+  background: rgba(255, 255, 255, 0.12);
   padding: 3px 10px;
   border-radius: var(--radius-pill);
   margin-bottom: 16px;
@@ -709,8 +709,8 @@ body {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(99, 102, 241, 0.15);
-  border: 1px solid rgba(99, 102, 241, 0.3);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   color: var(--accent-cyan);
   display: flex;
   align-items: center;
@@ -750,7 +750,7 @@ body {
   gap: 40px;
   box-shadow: 
     0 24px 60px rgba(0, 0, 0, 0.5),
-    0 0 40px rgba(99, 102, 241, 0.15);
+    0 0 40px rgba(255, 255, 255, 0.15);
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
@@ -909,9 +909,9 @@ kbd {
 }
 
 .copy-btn {
-  background: rgba(139, 92, 246, 0.2);
-  border: 1px solid rgba(139, 92, 246, 0.4);
-  color: #c084fc;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #d4d4d4;
   font-size: 0.82rem;
   font-weight: 600;
   padding: 6px 14px;
@@ -922,14 +922,14 @@ kbd {
 }
 
 .copy-btn:hover {
-  background: #8b5cf6;
+  background: #ffffff;
   color: #fff;
 }
 
 .copy-btn.copied {
   background: var(--accent-teal);
   border-color: var(--accent-teal);
-  color: #0b0d1e;
+  color: #000000;
 }
 
 .direct-downloads-grid {
@@ -952,7 +952,7 @@ kbd {
 
 .direct-link-card:hover {
   background: rgba(30, 36, 74, 0.8);
-  border-color: rgba(139, 92, 246, 0.4);
+  border-color: rgba(255, 255, 255, 0.4);
   transform: translateY(-2px);
 }
 
@@ -1020,7 +1020,7 @@ kbd {
 .social-circle-btn:hover {
   background: var(--gradient-primary);
   color: #ffffff;
-  box-shadow: 0 0 14px rgba(168, 85, 247, 0.4);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.4);
   transform: translateY(-1px);
 }
 
@@ -1061,17 +1061,17 @@ section[id],
 
 .unlock-card:hover {
   background: var(--bg-card-hover);
-  border-color: rgba(139, 92, 246, 0.4);
+  border-color: rgba(255, 255, 255, 0.4);
   transform: translateY(-4px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(139, 92, 246, 0.2);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(255, 255, 255, 0.2);
 }
 
 .unlock-icon-badge {
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: rgba(99, 102, 241, 0.15);
-  border: 1px solid rgba(99, 102, 241, 0.3);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   color: var(--accent-cyan);
   display: flex;
   align-items: center;
@@ -1115,7 +1115,7 @@ section[id],
   background: rgba(18, 23, 50, 0.95);
   backdrop-filter: blur(28px);
   -webkit-backdrop-filter: blur(28px);
-  border: 1px solid rgba(139, 92, 246, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: var(--radius-xl);
   padding: 36px 32px;
   max-width: 540px;
@@ -1123,7 +1123,7 @@ section[id],
   position: relative;
   box-shadow: 
     0 24px 60px rgba(0, 0, 0, 0.7),
-    0 0 50px rgba(139, 92, 246, 0.25);
+    0 0 50px rgba(255, 255, 255, 0.25);
   text-align: center;
   box-sizing: border-box;
 }
@@ -1150,8 +1150,8 @@ section[id],
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: rgba(236, 72, 153, 0.15);
-  border: 1px solid rgba(236, 72, 153, 0.35);
+  background: rgba(212, 212, 212, 0.15);
+  border: 1px solid rgba(212, 212, 212, 0.35);
   color: #f472b6;
   font-size: 1.6rem;
   display: flex;
@@ -1257,4 +1257,38 @@ section[id],
   .direct-downloads-grid {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* --- Juventus Bianconeri Subtle Vertical Stripes --- */
+.cosmic-atmosphere {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.022) 0px,
+    rgba(255, 255, 255, 0.022) 48px,
+    transparent 48px,
+    transparent 96px
+  );
+}
+
+.header-cta-pill,
+.btn-pill-gradient,
+.btn-pill-primary,
+.install-tab-btn.active {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+}
+
+.header-cta-pill:hover,
+.btn-pill-gradient:hover,
+.btn-pill-primary:hover {
+  background: #e5e5e5 !important;
+  color: #000000 !important;
+}
+
+.gradient-word {
+  background: linear-gradient(180deg, #ffffff 0%, #a3a3a3 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
