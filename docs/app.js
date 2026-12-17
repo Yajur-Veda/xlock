@@ -1,5 +1,5 @@
 /**
- * MirrorLock — Figma Portfolio Theme Controller
+ * X Lock — Figma Portfolio Theme Controller
  * Smooth navigation, interactive showcase carousel, clipboard actions,
  * and direct download interception modal
  */
@@ -135,7 +135,7 @@
           installSec.scrollIntoView({ behavior: 'smooth' });
         }
 
-        const curlCmd = 'curl -fsSL https://raw.githubusercontent.com/shubhransh-gupta/mirrorLock/main/scripts/install.sh | bash';
+        const curlCmd = 'curl -fsSL https://raw.githubusercontent.com/shubhransh-gupta/xlock/main/scripts/install.sh | bash';
         try {
           await navigator.clipboard.writeText(curlCmd);
           preferCurlBtn.innerHTML = '<span>✓ Copied! Switching...</span>';
@@ -160,7 +160,7 @@
           installSec.scrollIntoView({ behavior: 'smooth' });
         }
 
-        const brewCmd = 'brew install --cask shubhransh-gupta/tap/mirrorlock';
+        const brewCmd = 'brew install --cask shubhransh-gupta/tap/xlock';
         try {
           await navigator.clipboard.writeText(brewCmd);
           preferBrewBtn.innerHTML = '<span>✓ Copied! Switching...</span>';

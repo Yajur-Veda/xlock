@@ -1,6 +1,7 @@
 import Cocoa
 import SwiftUI
 import CoreGraphics
+import LocalAuthentication
 
 @MainActor
 class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenuDelegate {
@@ -9,6 +10,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
     var unlockMenuItem: NSMenuItem?
     var autoLockStatusMenuItem: NSMenuItem?
     var keepAwakeMenuItem: NSMenuItem?
+    var intruderPhotoMenuItem: NSMenuItem?
+    var wardLookMenu: NSMenu?
+    var reactionPackMenu: NSMenu?
 
     var mirrorOverlay: MirrorOverlay?
     var screenMirror: ScreenMirror?
@@ -18,12 +22,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
 
     var preferencesWindow: NSWindow?
     var secondaryWindows: [NSWindow] = []
+    var secondaryOverlays: [MirrorOverlay] = []
     var activationHotkey: GlobalHotkey?
 
     private var menuIsOpen = false
     private var isAuthenticating = false
     private var lockedAt: TimeInterval = 0
     private let gracePeriod: TimeInterval = 4.0
+    private var activeWardLook: WardLook = .clearGlass
+    private var fellBackFromLiveGlass = false
+    private var sessionIntruderPhotoCount = 0
+    private var selectedSettingsTab: SettingsTab = .overview
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupManagers()
@@ -31,8 +40,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         setupHotkeys()
         setupSleepAndDisplayHandlers()
         setupIdleMonitoring()
-        
-        // Delay permission check slightly to ensure system has settled after update
+        setupBatteryMonitoring()
+
+        IntruderPhotoManager.shared.pruneExpiredPhotos(
+            retentionDays: Preferences.shared.intruderPhotoRetentionDays
+        )
+
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self = self else { return }
             if !self.lockState.allPermissionsReady {
@@ -44,6 +57,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
     func applicationWillTerminate(_ notification: Notification) {
         deactivateLock()
         IdleLockManager.shared.stopMonitoring()
+        BatteryMonitor.shared.stopMonitoring()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -58,7 +72,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         statusBarItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusBarItem?.button?.image = NSImage(
             systemSymbolName: "lock.rectangle.on.rectangle",
-            accessibilityDescription: "MirrorLock"
+            accessibilityDescription: "X Lock"
         )
 
         let menu = NSMenu()
@@ -66,7 +80,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
 
         let activateCombo = Preferences.shared.activateHotkey
         toggleMenuItem = NSMenuItem(
-            title: "Activate Mirror Lock (\(activateCombo.displayString))",
+            title: "Activate X Lock (\(activateCombo.displayString))",
             action: #selector(toggleLock),
             keyEquivalent: ""
         )
@@ -82,6 +96,34 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         unlockMenuItem?.target = self
         unlockMenuItem?.isEnabled = false
         menu.addItem(unlockMenuItem!)
+
+        menu.addItem(NSMenuItem.separator())
+
+        // Ward Look Submenu
+        let lookItem = NSMenuItem(title: "Ward Look", action: nil, keyEquivalent: "")
+        let lookSub = NSMenu()
+        for look in WardLook.allCases {
+            let item = NSMenuItem(title: look.title, action: #selector(selectWardLook(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = look.rawValue
+            lookSub.addItem(item)
+        }
+        lookItem.submenu = lookSub
+        wardLookMenu = lookSub
+        menu.addItem(lookItem)
+
+        // Reaction Pack Submenu
+        let packItem = NSMenuItem(title: "Reaction Pack", action: nil, keyEquivalent: "")
+        let packSub = NSMenu()
+        for pack in ReactionPack.allCases {
+            let item = NSMenuItem(title: pack.title, action: #selector(selectReactionPack(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = pack.rawValue
+            packSub.addItem(item)
+        }
+        packItem.submenu = packSub
+        reactionPackMenu = packSub
+        menu.addItem(packItem)
 
         menu.addItem(NSMenuItem.separator())
 
@@ -101,6 +143,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         keepAwakeMenuItem?.target = self
         menu.addItem(keepAwakeMenuItem!)
 
+        intruderPhotoMenuItem = NSMenuItem(
+            title: "Intruder Photo: \(Preferences.shared.intruderPhotoEnabled ? "On" : "Off")",
+            action: #selector(toggleIntruderPhotoQuick),
+            keyEquivalent: ""
+        )
+        intruderPhotoMenuItem?.target = self
+        menu.addItem(intruderPhotoMenuItem!)
+
         menu.addItem(NSMenuItem.separator())
 
         let prefsItem = NSMenuItem(title: "Settings...", action: #selector(showPreferences), keyEquivalent: ",")
@@ -113,7 +163,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
 
         menu.addItem(NSMenuItem.separator())
 
-        let quitItem = NSMenuItem(title: "Quit MirrorLock", action: #selector(quitApp), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: "Quit X Lock", action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
 
@@ -123,6 +173,31 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
     private func autoLockMenuTitle() -> String {
         let mins = Preferences.shared.autoLockIdleMinutes
         return mins > 0 ? "Auto-Lock: \(mins)m idle" : "Auto-Lock: Off"
+    }
+
+    @objc private func selectWardLook(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let look = WardLook(rawValue: raw) else { return }
+
+        if look == .liveGlass && !CGPreflightScreenCaptureAccess() {
+            CGRequestScreenCaptureAccess()
+            lockState.recheckPermissions()
+            if !CGPreflightScreenCaptureAccess() {
+                return
+            }
+        }
+        Preferences.shared.wardLook = look
+        if mirrorOverlay != nil {
+            applyEffectiveWardLook()
+        }
+        updateMenuTitles()
+    }
+
+    @objc private func selectReactionPack(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let pack = ReactionPack(rawValue: raw) else { return }
+        Preferences.shared.reactionPack = pack
+        updateMenuTitles()
     }
 
     @objc private func toggleAutoLockQuick() {
@@ -149,8 +224,24 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         }
     }
 
+    @objc private func toggleIntruderPhotoQuick() {
+        guard mirrorOverlay == nil else { return }
+        if !Preferences.shared.intruderPhotoEnabled {
+            IntruderPhotoManager.shared.requestCameraPermission { [weak self] granted in
+                if granted {
+                    Preferences.shared.intruderPhotoEnabled = true
+                }
+                self?.lockState.recheckPermissions()
+                self?.updateMenuTitles()
+            }
+        } else {
+            Preferences.shared.intruderPhotoEnabled = false
+            updateMenuTitles()
+        }
+    }
+
     @objc private func checkForUpdates() {
-        if let url = URL(string: "https://github.com/shubhransh-gupta/mirrorLock/releases/latest") {
+        if let url = URL(string: "https://github.com/shubhransh-gupta/xlock/releases/latest") {
             NSWorkspace.shared.open(url)
         }
     }
@@ -167,7 +258,26 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
             Task { @MainActor [weak self] in
                 self?.setupHotkeys()
                 self?.updateMenuTitles()
+                self?.mirrorOverlay?.updateUnlockHint(Preferences.shared.unlockHotkey.displayString)
             }
+        }
+
+        Preferences.shared.onAppearanceChanged = { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.applyWindowTheme()
+            }
+        }
+    }
+
+    private func applyWindowTheme() {
+        guard let window = preferencesWindow else { return }
+        switch Preferences.shared.appTheme {
+        case .system:
+            window.appearance = nil
+        case .light:
+            window.appearance = NSAppearance(named: .aqua)
+        case .dark:
+            window.appearance = NSAppearance(named: .darkAqua)
         }
     }
 
@@ -175,13 +285,26 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         let activateCombo = Preferences.shared.activateHotkey
         let unlockCombo = Preferences.shared.unlockHotkey
         if mirrorOverlay != nil {
-            toggleMenuItem?.title = "Deactivate Mirror Lock"
+            toggleMenuItem?.title = "Deactivate X Lock"
         } else {
-            toggleMenuItem?.title = "Activate Mirror Lock (\(activateCombo.displayString))"
+            toggleMenuItem?.title = "Activate X Lock (\(activateCombo.displayString))"
         }
         unlockMenuItem?.title = "Unlock with Touch ID / Apple Watch (\(unlockCombo.displayString))..."
         autoLockStatusMenuItem?.title = autoLockMenuTitle()
         keepAwakeMenuItem?.title = "Keep Mac Awake: \(Preferences.shared.keepMacAwake ? "On" : "Off")"
+        intruderPhotoMenuItem?.title = "Intruder Photo: \(Preferences.shared.intruderPhotoEnabled ? "On" : "Off")"
+        intruderPhotoMenuItem?.isEnabled = (mirrorOverlay == nil)
+
+        if let lookSub = wardLookMenu {
+            for item in lookSub.items {
+                item.state = (item.representedObject as? String == Preferences.shared.wardLook.rawValue) ? .on : .off
+            }
+        }
+        if let packSub = reactionPackMenu {
+            for item in packSub.items {
+                item.state = (item.representedObject as? String == Preferences.shared.reactionPack.rawValue) ? .on : .off
+            }
+        }
     }
 
     private func setupHotkeys() {
@@ -233,6 +356,42 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         IdleLockManager.shared.startMonitoring()
     }
 
+    private func setupBatteryMonitoring() {
+        BatteryMonitor.shared.onPowerStateChanged = { [weak self] in
+            guard let self, self.mirrorOverlay != nil else { return }
+            self.applyEffectiveWardLook()
+        }
+        BatteryMonitor.shared.startMonitoring()
+    }
+
+    private func computeEffectiveWardLook() -> WardLook {
+        guard Preferences.shared.wardLook == .liveGlass else { return .clearGlass }
+        guard CGPreflightScreenCaptureAccess() else { return .clearGlass }
+        if Preferences.shared.clearGlassOnLowBattery,
+           BatteryMonitor.shared.isLowBattery(thresholdPercent: Preferences.shared.lowBatteryThreshold) {
+            return .clearGlass
+        }
+        return .liveGlass
+    }
+
+    private func applyEffectiveWardLook() {
+        guard let overlay = mirrorOverlay else { return }
+        let desired = computeEffectiveWardLook()
+        guard desired != activeWardLook else { return }
+        activeWardLook = desired
+        overlay.applyWardLook(desired)
+
+        if desired == .liveGlass {
+            let mirror = ScreenMirror(imageView: overlay.imageView)
+            mirror.delegate = self
+            screenMirror = mirror
+            mirror.startCapture(excludingWindow: overlay.window)
+        } else {
+            screenMirror?.stopCapture()
+            screenMirror = nil
+        }
+    }
+
     // MARK: - Lock Toggle
 
     @objc func toggleLock() {
@@ -244,31 +403,40 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
     }
 
     func activateLock() {
-        guard InputGuard.permissionsReady(), CGPreflightScreenCaptureAccess() else {
+        guard InputGuard.permissionsReady() else {
             showPermissionAlert()
             showPreferences()
             return
         }
 
         IdleLockManager.shared.dismissCountdown()
+        fellBackFromLiveGlass = false
+        sessionIntruderPhotoCount = 0
 
         let screen = NSScreen.main ?? NSScreen.screens.first
         let frame = screen?.frame ?? .zero
+        let effectiveLook = computeEffectiveWardLook()
+        activeWardLook = effectiveLook
 
-        let overlay = MirrorOverlay(screenFrame: frame)
+        let overlay = MirrorOverlay(
+            screenFrame: frame,
+            wardLook: effectiveLook,
+            unlockShortcutText: Preferences.shared.unlockHotkey.displayString,
+            showPhotoNotice: Preferences.shared.intruderPhotoEnabled && Preferences.shared.showIntruderPhotoNotice
+        )
         mirrorOverlay = overlay
 
         updateMenuTitles()
         unlockMenuItem?.isEnabled = true
 
-        if Preferences.shared.blackoutSecondaryScreens {
-            installSecondaryBlackouts(excluding: screen)
-        }
+        installSecondaryDisplays(excluding: screen)
 
-        let mirror = ScreenMirror(imageView: overlay.imageView)
-        mirror.delegate = self
-        screenMirror = mirror
-        mirror.startCapture(excludingWindow: overlay.window)
+        if effectiveLook == .liveGlass {
+            let mirror = ScreenMirror(imageView: overlay.imageView)
+            mirror.delegate = self
+            screenMirror = mirror
+            mirror.startCapture(excludingWindow: overlay.window)
+        }
 
         guard let guard_ = inputGuard else {
             deactivateLock()
@@ -289,18 +457,39 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
             deactivateLock()
             return
         }
+        guard_.setAndroidWatchTapUnlock(enabled: Preferences.shared.androidWatchTapUnlock)
 
         guard_.onUnlockHotkey = { [weak self] in self?.unlockWithBiometrics() }
         guard_.onEmergencyExit = { [weak self] in self?.deactivateLock() }
         guard_.onKeyboardIntrusion = { [weak self] in
             guard let self, !self.isAuthenticating else { return }
             guard ProcessInfo.processInfo.systemUptime - self.lockedAt > self.gracePeriod else { return }
-            self.mirrorOverlay?.showEyeOnKeyboardIntrusion()
+            let prefs = Preferences.shared
+            self.mirrorOverlay?.showIntrusionReaction(
+                pack: prefs.reactionPack,
+                customImagePath: prefs.customReactionImagePath
+            )
+            if prefs.appleWatchTapUnlock && self.activeWardLook == .clearGlass {
+                self.mirrorOverlay?.flashUnlockHint()
+            }
         }
         guard_.onPointerIntrusion = { [weak self] in
             guard let self, !self.isAuthenticating else { return }
             guard ProcessInfo.processInfo.systemUptime - self.lockedAt > self.gracePeriod else { return }
-            self.intruderAlert?.trigger(on: screen)
+            let prefs = Preferences.shared
+            self.mirrorOverlay?.showIntrusionReaction(
+                pack: prefs.reactionPack,
+                customImagePath: prefs.customReactionImagePath
+            )
+            self.intruderAlert?.trigger(
+                on: screen,
+                pack: prefs.reactionPack,
+                cooldown: prefs.reactionCooldownSeconds,
+                customSoundPath: prefs.customReactionSoundPath
+            )
+            if prefs.appleWatchTapUnlock && self.activeWardLook == .clearGlass {
+                self.mirrorOverlay?.flashUnlockHint()
+            }
         }
 
         if Preferences.shared.keepMacAwake {
@@ -314,13 +503,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
     func deactivateLock() {
         guard mirrorOverlay != nil else { return }
 
+        let capturedCount = sessionIntruderPhotoCount
+        let didFallback = fellBackFromLiveGlass
+        sessionIntruderPhotoCount = 0
+        fellBackFromLiveGlass = false
+
         PowerManager.shared.allowSleep()
         inputGuard?.uninstall()
         screenMirror?.stopCapture()
         screenMirror = nil
 
-        for w in secondaryWindows { w.close() }
-        secondaryWindows.removeAll()
+        clearSecondaryDisplays()
 
         mirrorOverlay?.window.close()
         mirrorOverlay = nil
@@ -328,41 +521,65 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         updateMenuTitles()
         unlockMenuItem?.isEnabled = false
         lockState.isLocked = false
+
+        if capturedCount > 0 {
+            showPostUnlockPhotoAlert(count: capturedCount)
+        } else if didFallback {
+            showLiveGlassFallbackAlert()
+        }
     }
 
     // MARK: - Secondary Displays & Screen Changes
 
-    private func installSecondaryBlackouts(excluding primary: NSScreen?) {
+    private func clearSecondaryDisplays() {
         for w in secondaryWindows { w.close() }
         secondaryWindows.removeAll()
+        for o in secondaryOverlays { o.window.close() }
+        secondaryOverlays.removeAll()
         inputGuard?.clearSecondaryOverlays()
+    }
 
+    private func installSecondaryDisplays(excluding primary: NSScreen?) {
+        clearSecondaryDisplays()
         let level = NSWindow.Level(rawValue: Int(CGShieldingWindowLevel()))
+
         for screen in NSScreen.screens where screen != primary {
-            let w = NSWindow(contentRect: screen.frame, styleMask: [.borderless],
-                             backing: .buffered, defer: false)
-            w.isReleasedWhenClosed = false
-            w.level = level
-            w.isOpaque = true
-            w.backgroundColor = .black
-            w.hasShadow = false
-            w.ignoresMouseEvents = true
-            w.makeKeyAndOrderFront(nil)
-            inputGuard?.registerSecondaryOverlay(CGWindowID(w.windowNumber))
-            secondaryWindows.append(w)
+            switch Preferences.shared.secondaryDisplayMode {
+            case .blackOut:
+                let w = NSWindow(contentRect: screen.frame, styleMask: [.borderless],
+                                 backing: .buffered, defer: false)
+                w.isReleasedWhenClosed = false
+                w.level = level
+                w.isOpaque = true
+                w.backgroundColor = .black
+                w.hasShadow = false
+                w.ignoresMouseEvents = true
+                w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+                w.makeKeyAndOrderFront(nil)
+                inputGuard?.registerSecondaryOverlay(CGWindowID(w.windowNumber))
+                secondaryWindows.append(w)
+
+            case .showAsIs:
+                let sec = MirrorOverlay(
+                    screenFrame: screen.frame,
+                    wardLook: .clearGlass,
+                    unlockShortcutText: Preferences.shared.unlockHotkey.displayString,
+                    showPhotoNotice: false,
+                    isSecondary: true
+                )
+                inputGuard?.registerSecondaryOverlay(CGWindowID(sec.window.windowNumber))
+                secondaryOverlays.append(sec)
+            }
         }
     }
 
     @objc private func displayParametersDidChange() {
         guard mirrorOverlay != nil else { return }
-        // Keep lock active and re-adapt to new screen geometry
         let primary = NSScreen.main ?? NSScreen.screens.first
         if let primary {
             mirrorOverlay?.window.setFrame(primary.frame, display: true)
         }
-        if Preferences.shared.blackoutSecondaryScreens {
-            installSecondaryBlackouts(excluding: primary)
-        }
+        installSecondaryDisplays(excluding: primary)
     }
 
     // MARK: - Biometric Unlock (Touch ID, Apple Watch, Password)
@@ -373,8 +590,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         isAuthenticating = true
         mirrorOverlay?.window.level = .screenSaver
         for w in secondaryWindows { w.level = .screenSaver }
+        for o in secondaryOverlays { o.window.level = .screenSaver }
 
-        Authenticator.shared.evaluateUnlock(reason: "Authenticate to deactivate MirrorLock.") { [weak self] success, _ in
+        Authenticator.shared.evaluateUnlock(reason: "Authenticate to deactivate X Lock.") { [weak self] success, evalError in
             guard let self else { return }
             self.isAuthenticating = false
             if success, self.mirrorOverlay != nil {
@@ -383,7 +601,23 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
                 let shield = NSWindow.Level(rawValue: Int(CGShieldingWindowLevel()))
                 self.mirrorOverlay?.window.level = shield
                 for w in self.secondaryWindows { w.level = shield }
+                for o in self.secondaryOverlays { o.window.level = shield }
+
+                if Preferences.shared.intruderPhotoEnabled, self.shouldCapturePhoto(for: evalError) {
+                    self.sessionIntruderPhotoCount += 1
+                    IntruderPhotoManager.shared.capturePhoto()
+                }
             }
+        }
+    }
+
+    private func shouldCapturePhoto(for error: Error?) -> Bool {
+        guard let laError = error as? LAError else { return true }
+        switch laError.code {
+        case .userCancel, .appCancel, .systemCancel:
+            return false
+        default:
+            return true
         }
     }
 
@@ -402,27 +636,36 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
     // MARK: - Settings
 
     @objc func showPreferences() {
+        openPreferences(tab: .overview)
+    }
+
+    func openPreferences(tab: SettingsTab) {
         lockState.recheckPermissions()
+        selectedSettingsTab = tab
 
         if let window = preferencesWindow {
             window.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
+            NotificationCenter.default.post(name: .xlockSelectSettingsTab, object: tab)
             return
         }
 
-        let root = SettingsView()
+        let root = SettingsView(initialTab: tab)
             .environmentObject(lockState)
             .environmentObject(Preferences.shared)
+            .environmentObject(IntruderPhotoManager.shared)
 
         let hosting = NSHostingController(rootView: root)
         let window = NSWindow(contentViewController: hosting)
-        window.title = "MirrorLock Settings"
+        window.title = "X Lock Settings"
         window.styleMask = [.titled, .closable, .miniaturizable]
-        window.setContentSize(NSSize(width: 600, height: 480))
+        window.setContentSize(NSSize(width: 660, height: 520))
         window.center()
         window.isReleasedWhenClosed = false
+        window.collectionBehavior = [.moveToActiveSpace]
         window.delegate = self
         preferencesWindow = window
+        applyWindowTheme()
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -433,14 +676,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         let alert = NSAlert()
         alert.messageText = "Permissions Required"
         alert.informativeText = """
-            MirrorLock needs Screen Recording, Accessibility, and Input Monitoring \
-            permissions to lock your Mac while showing the live desktop.
+            X Lock needs Accessibility and Input Monitoring permissions to lock your \
+            keyboard, mouse, and trackpad.
             """
         alert.alertStyle = .warning
         alert.addButton(withTitle: "Open Settings")
         alert.addButton(withTitle: "Cancel")
         if alert.runModal() == .alertFirstButtonReturn {
-            showPreferences()
+            openPreferences(tab: .permissions)
         }
     }
 
@@ -448,7 +691,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         let alert = NSAlert()
         alert.messageText = "Could Not Lock Input"
         alert.informativeText = """
-            MirrorLock could not install the input lock. Check Accessibility and \
+            X Lock could not install the input lock. Check Accessibility and \
             Input Monitoring permissions in System Settings.
             """
         alert.alertStyle = .critical
@@ -456,15 +699,47 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         alert.runModal()
     }
 
+    private func showPostUnlockPhotoAlert(count: Int) {
+        let alert = NSAlert()
+        alert.messageText = count == 1
+            ? "1 Failed Unlock Photographed"
+            : "\(count) Failed Unlocks Photographed"
+        alert.informativeText = "Someone failed to unlock X Lock while you were away. Photos are stored locally on your Mac."
+        alert.alertStyle = .informational
+        alert.addButton(withTitle: "View Photos")
+        alert.addButton(withTitle: "Dismiss")
+        if alert.runModal() == .alertFirstButtonReturn {
+            openPreferences(tab: .intruderPhoto)
+        }
+    }
+
+    private func showLiveGlassFallbackAlert() {
+        let alert = NSAlert()
+        alert.messageText = "Switched to Clear Glass"
+        alert.informativeText = """
+            Screen Recording permission was turned off while locked, so X Lock switched \
+            to Clear Glass and kept your Mac locked.
+            """
+        alert.alertStyle = .informational
+        alert.addButton(withTitle: "OK")
+        alert.runModal()
+    }
+
     // MARK: - Menu
 
-    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool { true }
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem === intruderPhotoMenuItem {
+            return mirrorOverlay == nil
+        }
+        return true
+    }
 
     func menuWillOpen(_ menu: NSMenu) {
         menuIsOpen = true
         updateMenuTitles()
         mirrorOverlay?.window.level = .popUpMenu
         for w in secondaryWindows { w.level = .popUpMenu }
+        for o in secondaryOverlays { o.window.level = .popUpMenu }
     }
 
     func menuDidClose(_ menu: NSMenu) {
@@ -472,6 +747,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         let shield = NSWindow.Level(rawValue: Int(CGShieldingWindowLevel()))
         mirrorOverlay?.window.level = shield
         for w in secondaryWindows { w.level = shield }
+        for o in secondaryOverlays { o.window.level = shield }
     }
 
     @objc func quitApp() {
@@ -497,15 +773,10 @@ extension AppDelegate: NSWindowDelegate {
 extension AppDelegate: ScreenMirrorDelegate {
     func screenMirrorDidStop(_ mirror: ScreenMirror, error: Error?) {
         guard mirrorOverlay != nil, mirror === screenMirror else { return }
-        deactivateLock()
-        let alert = NSAlert()
-        alert.messageText = "Mirror Lock Deactivated"
-        alert.informativeText = """
-            Screen capture stopped unexpectedly. This usually means Screen Recording \
-            permission was revoked. Re-enable MirrorLock in System Settings.
-            """
-        alert.alertStyle = .warning
-        alert.addButton(withTitle: "OK")
-        alert.runModal()
+        // Wardlume v1.9.0 safety: fall back to Clear Glass and stay locked
+        screenMirror = nil
+        activeWardLook = .clearGlass
+        mirrorOverlay?.applyWardLook(.clearGlass)
+        fellBackFromLiveGlass = true
     }
 }

@@ -1,6 +1,6 @@
 # Release artifacts
-MirrorLock-*.zip
-MirrorLock-*.pkg
+XLock-*.zip
+XLock-*.pkg
 
 # Xcode
 build/
@@ -20,4 +20,3 @@ Package.resolved
 # Claude & Agent temp files
 .claude/
 *.backup*
-

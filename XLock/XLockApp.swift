@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct MirrorLockApp: App {
+struct XLockApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {

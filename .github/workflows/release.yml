@@ -36,8 +36,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            MirrorLock-*.zip
-            MirrorLock-*.pkg
+            XLock-*.zip
+            XLock-*.pkg
           generate_release_notes: true
 
       - name: Update Homebrew Tap
@@ -51,8 +51,8 @@ jobs:
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git clone "https://x-access-token:${TAP_PAT}@github.com/shubhransh-gupta/homebrew-tap.git" tap_repo || exit 0
           mkdir -p tap_repo/Casks
-          cp Casks/mirrorlock.rb tap_repo/Casks/mirrorlock.rb
+          cp Casks/xlock.rb tap_repo/Casks/xlock.rb
           cd tap_repo
-          git add Casks/mirrorlock.rb
-          git commit -m "Update mirrorlock to v${VERSION}" || echo "No changes to commit"
+          git add Casks/xlock.rb
+          git commit -m "Update xlock to v${VERSION}" || echo "No changes to commit"
           git push origin main || echo "Tap push skipped or failed"

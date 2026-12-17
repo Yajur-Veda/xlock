@@ -18,23 +18,23 @@ if [[ ! -x "$XCODEBUILD" ]]; then
   XCODEBUILD="xcodebuild"
 fi
 
-VERSION="${1:-$(grep MARKETING_VERSION MirrorLock.xcodeproj/project.pbxproj | head -1 | sed 's/.*= \(.*\);/\1/')}"
+VERSION="${1:-$(grep MARKETING_VERSION XLock.xcodeproj/project.pbxproj | head -1 | sed 's/.*= \(.*\);/\1/')}"
 DERIVED="$ROOT/build/DerivedData"
 PRODUCTS="$DERIVED/Build/Products/Release"
-APP="$PRODUCTS/MirrorLock.app"
-ZIP="$ROOT/MirrorLock-${VERSION}.zip"
-PKG="$ROOT/MirrorLock-${VERSION}.pkg"
+APP="$PRODUCTS/XLock.app"
+ZIP="$ROOT/XLock-${VERSION}.zip"
+PKG="$ROOT/XLock-${VERSION}.pkg"
 CASK_DIR="$ROOT/Casks"
-CASK_FILE="$CASK_DIR/mirrorlock.rb"
+CASK_FILE="$CASK_DIR/xlock.rb"
 
 echo "==========================================="
-echo "Building MirrorLock ${VERSION}..."
+echo "Building X Lock (XLock) ${VERSION}..."
 echo "==========================================="
 
 rm -rf "$ROOT/build"
 "$XCODEBUILD" \
-  -project MirrorLock.xcodeproj \
-  -scheme MirrorLock \
+  -project XLock.xcodeproj \
+  -scheme XLock \
   -configuration Release \
   -derivedDataPath "$DERIVED" \
   CODE_SIGN_IDENTITY="-" \
@@ -56,7 +56,7 @@ echo "→ Packaging PKG installer for Homebrew & direct installation..."
 rm -f "$PKG"
 pkgbuild \
   --component "$APP" \
-  --identifier "com.shubhranshgupta.mirrorlock" \
+  --identifier "com.shubhranshgupta.xlock" \
   --version "${VERSION}" \
   --install-location "/Applications" \
   "$PKG"
@@ -65,14 +65,14 @@ echo "✓ Created $PKG ($(du -h "$PKG" | cut -f1)) [SHA256: $PKG_SHA256]"
 
 mkdir -p "$CASK_DIR"
 cat > "$CASK_FILE" <<EOF
-cask "mirrorlock" do
+cask "xlock" do
   version "${VERSION}"
   sha256 "${PKG_SHA256}"
 
-  url "https://github.com/shubhransh-gupta/mirrorLock/releases/download/v#{version}/MirrorLock-#{version}.pkg"
-  name "MirrorLock"
-  desc "Lock keyboard & mouse behind a live desktop mirror for AI botsitting"
-  homepage "https://github.com/shubhransh-gupta/mirrorLock"
+  url "https://github.com/shubhransh-gupta/xlock/releases/download/v#{version}/XLock-#{version}.pkg"
+  name "X Lock"
+  desc "Lock keyboard & mouse behind Clear Glass or Live Glass for AI botsitting"
+  homepage "https://github.com/shubhransh-gupta/xlock"
 
   livecheck do
     url :url
@@ -81,16 +81,17 @@ cask "mirrorlock" do
 
   depends_on macos: :sonoma
 
-  pkg "MirrorLock-#{version}.pkg"
+  pkg "XLock-#{version}.pkg"
 
-  uninstall pkgutil: "com.shubhranshgupta.mirrorlock",
-            quit:    "com.shubhranshgupta.mirrorlock"
+  uninstall pkgutil: "com.shubhranshgupta.xlock",
+            quit:    "com.shubhranshgupta.xlock"
 
   zap trash: [
-    "~/Library/Application Support/com.shubhranshgupta.mirrorlock",
-    "~/Library/Caches/com.shubhranshgupta.mirrorlock",
-    "~/Library/Containers/com.shubhranshgupta.mirrorlock",
-    "~/Library/Preferences/com.shubhranshgupta.mirrorlock.plist",
+    "~/Library/Application Support/XLock",
+    "~/Library/Application Support/com.shubhranshgupta.xlock",
+    "~/Library/Caches/com.shubhranshgupta.xlock",
+    "~/Library/Containers/com.shubhranshgupta.xlock",
+    "~/Library/Preferences/com.shubhranshgupta.xlock.plist",
   ]
 end
 EOF
@@ -99,7 +100,7 @@ echo "✓ Generated Homebrew Cask formula at $CASK_FILE"
 echo ""
 echo "Installation commands:"
 echo "  brew tap shubhransh-gupta/tap"
-echo "  brew install --cask mirrorlock"
+echo "  brew install --cask xlock"
 echo "or directly:"
-echo "  brew install --cask shubhransh-gupta/tap/mirrorlock"
+echo "  brew install --cask shubhransh-gupta/tap/xlock"
 echo "==========================================="

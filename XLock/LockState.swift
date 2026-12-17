@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import Combine
 import CoreGraphics
 
@@ -8,11 +9,14 @@ final class LockState: ObservableObject {
     @Published private(set) var screenRecordingGranted = false
     @Published private(set) var accessibilityGranted = false
     @Published private(set) var inputMonitoringGranted = false
+    @Published private(set) var cameraGranted = false
 
     var onToggle: (() -> Void)?
 
+    /// Clear Glass requires only Accessibility + Input Monitoring.
+    /// Screen Recording and Camera are optional.
     var allPermissionsReady: Bool {
-        screenRecordingGranted && accessibilityGranted && inputMonitoringGranted
+        accessibilityGranted && inputMonitoringGranted
     }
 
     func toggle() { onToggle?() }
@@ -21,5 +25,6 @@ final class LockState: ObservableObject {
         screenRecordingGranted = CGPreflightScreenCaptureAccess()
         accessibilityGranted = InputGuard.accessibilityGranted()
         inputMonitoringGranted = InputGuard.inputMonitoringGranted()
+        cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
     }
 }

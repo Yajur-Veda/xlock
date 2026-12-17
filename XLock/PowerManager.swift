@@ -10,8 +10,8 @@ final class PowerManager {
 
     private init() {}
 
-    /// Prevents display and system sleep while MirrorLock is active so running AI agents continue uninterrupted.
-    func preventSleep(reason: String = "MirrorLock active - keeping display and system awake for running agents") {
+    /// Prevents display and system sleep while XLock is active so running AI agents continue uninterrupted.
+    func preventSleep(reason: String = "XLock active - keeping display and system awake for running agents") {
         guard !isPreventingSleep else { return }
 
         let flags = kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString

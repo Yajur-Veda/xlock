@@ -16,7 +16,7 @@ final class Authenticator {
         return context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error)
     }
 
-    /// Evaluates device owner authentication (Touch ID, Apple Watch, or device password) to deactivate MirrorLock.
+    /// Evaluates device owner authentication (Touch ID, Apple Watch, or device password) to deactivate XLock.
     func evaluateUnlock(reason: String, completion: @escaping (Bool, Error?) -> Void) {
         guard !isEvaluating else { return }
         isEvaluating = true
@@ -56,7 +56,7 @@ final class Authenticator {
 
         context.evaluatePolicy(
             .deviceOwnerAuthentication,
-            localizedReason: "Testing Apple Watch and Touch ID authentication for MirrorLock"
+            localizedReason: "Testing Apple Watch and Touch ID authentication for XLock"
         ) { success, evalError in
             DispatchQueue.main.async {
                 if success {
