@@ -511,6 +511,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         }
 
         guard_.onUnlockHotkey = { [weak self] in self?.unlockWithBiometrics() }
+        guard_.onWatchTapUnlock = { [weak self] in self?.unlockWithWatchOnly() }
         guard_.onEmergencyExit = { [weak self] in self?.deactivateLock() }
         guard_.onKeyboardIntrusion = { [weak self] in
             guard let self, !self.isAuthenticating else { return }
@@ -665,7 +666,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         for w in secondaryWindows { w.level = .screenSaver }
         for o in secondaryOverlays { o.window.level = .screenSaver }
 
-        Authenticator.shared.evaluateUnlock(reason: "Authenticate to deactivate X Lock.") { [weak self] success, evalError in
+        let hostName = Host.current().localizedName ?? "your Mac"
+        Authenticator.shared.evaluateUnlock(reason: "unlock \(hostName) with X Lock") { [weak self] success, evalError in
             guard let self else { return }
             self.isAuthenticating = false
             if success, self.mirrorOverlay != nil {
@@ -683,6 +685,21 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
                 } else if self.shouldCapturePhoto(for: evalError) {
                     SecurityAuditLog.shared.record(kind: "Auth Failed", detail: "Failed unlock attempt")
                 }
+            }
+        }
+    }
+
+    func unlockWithWatchOnly() {
+        guard mirrorOverlay != nil else { return }
+        guard ProcessInfo.processInfo.systemUptime - lockedAt > 1.5 else { return }
+
+        isAuthenticating = true
+        let hostName = Host.current().localizedName ?? "your Mac"
+        Authenticator.shared.evaluateWatchOnlyUnlock(reason: "unlock \(hostName) with X Lock") { [weak self] success, _ in
+            guard let self else { return }
+            self.isAuthenticating = false
+            if success, self.mirrorOverlay != nil {
+                self.deactivateLock()
             }
         }
     }
