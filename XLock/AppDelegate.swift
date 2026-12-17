@@ -693,6 +693,36 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         guard mirrorOverlay != nil else { return }
         guard ProcessInfo.processInfo.systemUptime - lockedAt > 1.5 else { return }
 
+        if Preferences.shared.androidWatchTapUnlock, !Preferences.shared.pairedAndroidWatchUUID.isEmpty {
+            isAuthenticating = true
+            AndroidWatchManager.shared.verifyWatchProximity(
+                targetUUIDString: Preferences.shared.pairedAndroidWatchUUID,
+                minRSSI: Preferences.shared.androidWatchRSSIThreshold
+            ) { [weak self] success, _ in
+                guard let self else { return }
+                self.isAuthenticating = false
+                if success, self.mirrorOverlay != nil {
+                    SecurityAuditLog.shared.record(
+                        kind: "Android Watch",
+                        detail: "Unlocked via \(Preferences.shared.pairedAndroidWatchName)"
+                    )
+                    self.deactivateLock()
+                    return
+                }
+                if Preferences.shared.appleWatchTapUnlock {
+                    self.triggerAppleWatchUnlock()
+                }
+            }
+            return
+        }
+
+        if Preferences.shared.appleWatchTapUnlock {
+            triggerAppleWatchUnlock()
+        }
+    }
+
+    private func triggerAppleWatchUnlock() {
+        guard mirrorOverlay != nil else { return }
         isAuthenticating = true
         let hostName = Host.current().localizedName ?? "your Mac"
         Authenticator.shared.evaluateWatchOnlyUnlock(reason: "unlock \(hostName) with XLock") { [weak self] success, _ in
@@ -782,6 +812,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
             .environmentObject(Preferences.shared)
             .environmentObject(IntruderPhotoManager.shared)
             .environmentObject(SecurityAuditLog.shared)
+            .environmentObject(AndroidWatchManager.shared)
 
         let hosting = NSHostingController(rootView: root)
         let window = NSWindow(contentViewController: hosting)
