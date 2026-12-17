@@ -145,6 +145,7 @@ final class Preferences: ObservableObject {
         static let safeScrollEnabled = "safeScrollEnabled"
         static let privacyMaskEnabled = "privacyMaskEnabled"
         static let privacyMaskedApps = "privacyMaskedApps"
+        static let customLockBanner = "customLockBanner"
     }
 
     @Published var keepMacAwake: Bool {
@@ -252,6 +253,10 @@ final class Preferences: ObservableObject {
 
     @Published var privacyMaskedApps: [String] {
         didSet { UserDefaults.standard.set(privacyMaskedApps, forKey: Keys.privacyMaskedApps) }
+    }
+
+    @Published var customLockBanner: String {
+        didSet { UserDefaults.standard.set(customLockBanner, forKey: Keys.customLockBanner) }
     }
 
     @Published var emergencyExitEnabled: Bool {
@@ -378,6 +383,7 @@ final class Preferences: ObservableObject {
         self.safeScrollEnabled = defaults.bool(forKey: Keys.safeScrollEnabled)
         self.privacyMaskEnabled = defaults.bool(forKey: Keys.privacyMaskEnabled)
         self.privacyMaskedApps = defaults.stringArray(forKey: Keys.privacyMaskedApps) ?? ["1Password", "Messages", "Mail", "Slack"]
+        self.customLockBanner = defaults.string(forKey: Keys.customLockBanner) ?? ""
 
         if let data = defaults.data(forKey: Keys.activateHotkey),
            let combo = try? JSONDecoder().decode(HotkeyCombo.self, from: data) {
@@ -423,6 +429,7 @@ final class Preferences: ObservableObject {
         safeScrollEnabled = false
         privacyMaskEnabled = true
         privacyMaskedApps = ["1Password", "Messages", "Mail", "Slack"]
+        customLockBanner = ""
         emergencyExitEnabled = false
         activateHotkey = HotkeyCombo.activate
         unlockHotkey = HotkeyCombo.unlock

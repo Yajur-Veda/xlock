@@ -14,6 +14,8 @@ final class MirrorOverlay {
     private let hintPill: NSView
     private let hintLabel: NSTextField
     private let photoNoticePill: NSView
+    private let bannerPill: NSView
+    private let bannerLabel: NSTextField
 
     private var hideEyeTask: DispatchWorkItem?
     private var hideReactionTask: DispatchWorkItem?
@@ -23,6 +25,7 @@ final class MirrorOverlay {
         wardLook: WardLook,
         unlockShortcutText: String,
         showPhotoNotice: Bool,
+        bannerMessage: String = "",
         isSecondary: Bool = false
     ) {
         let window = NSWindow(
@@ -60,6 +63,9 @@ final class MirrorOverlay {
         let photoNoticePill = MirrorOverlay.makePhotoNoticePill(in: container)
         photoNoticePill.isHidden = isSecondary || !showPhotoNotice
 
+        let (bannerPill, bannerLabel) = MirrorOverlay.makeBannerPill(in: container, text: bannerMessage)
+        bannerPill.isHidden = isSecondary || bannerMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+
         if !isSecondary {
             MirrorOverlay.addCornerBrandMark(in: container)
         }
@@ -76,6 +82,8 @@ final class MirrorOverlay {
         self.hintPill = hintPill
         self.hintLabel = hintLabel
         self.photoNoticePill = photoNoticePill
+        self.bannerPill = bannerPill
+        self.bannerLabel = bannerLabel
 
         applyWardLook(wardLook)
         window.makeKeyAndOrderFront(nil)
@@ -316,6 +324,34 @@ final class MirrorOverlay {
 
         container.addSubview(pill)
         return pill
+    }
+
+    private static func makeBannerPill(in container: NSView, text: String) -> (NSView, NSTextField) {
+        let width: CGFloat = min(560, max(280, CGFloat(text.count) * 8.5 + 48))
+        let height: CGFloat = 38
+        let pill = NSView(frame: CGRect(
+            x: (container.bounds.width - width) / 2,
+            y: container.bounds.height - 64,
+            width: width,
+            height: height
+        ))
+        pill.wantsLayer = true
+        pill.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.75).cgColor
+        pill.layer?.cornerRadius = 19
+        pill.layer?.borderWidth = 1
+        pill.layer?.borderColor = NSColor.white.withAlphaComponent(0.24).cgColor
+        pill.autoresizingMask = [.minXMargin, .maxXMargin, .minYMargin]
+
+        let label = NSTextField(labelWithString: text)
+        label.font = .systemFont(ofSize: 13, weight: .semibold)
+        label.textColor = .white
+        label.alignment = .center
+        label.lineBreakMode = .byTruncatingTail
+        label.frame = CGRect(x: 16, y: 9, width: width - 32, height: 20)
+        pill.addSubview(label)
+
+        container.addSubview(pill)
+        return (pill, label)
     }
 
     private static func addCornerBrandMark(in container: NSView) {

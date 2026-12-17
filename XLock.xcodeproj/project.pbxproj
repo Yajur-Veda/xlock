@@ -206,6 +206,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = XLock/Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "XLock optionally photographs failed unlock attempts locally when Intruder Photo is enabled.";
 				INFOPLIST_KEY_NSAccessibilityUsageDescription = "XLock locks keyboard and mouse input while keeping your Mac visible.";
@@ -237,6 +238,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = XLock/Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "XLock optionally photographs failed unlock attempts locally when Intruder Photo is enabled.";
 				INFOPLIST_KEY_NSAccessibilityUsageDescription = "XLock locks keyboard and mouse input while keeping your Mac visible.";
