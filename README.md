@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/icon-512.png" width="110" alt="X Lock App Icon" />
+</p>
+
 # X Lock
 
 **Watch your AI work. Touch nothing.**
