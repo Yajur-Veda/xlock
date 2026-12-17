@@ -146,6 +146,9 @@ final class Preferences: ObservableObject {
         static let privacyMaskEnabled = "privacyMaskEnabled"
         static let privacyMaskedApps = "privacyMaskedApps"
         static let customLockBanner = "customLockBanner"
+        static let showAgentStatusHUD = "showAgentStatusHUD"
+        static let notifyOnAgentFinish = "notifyOnAgentFinish"
+        static let allowSleepAfterAgentFinish = "allowSleepAfterAgentFinish"
     }
 
     @Published var keepMacAwake: Bool {
@@ -259,6 +262,18 @@ final class Preferences: ObservableObject {
         didSet { UserDefaults.standard.set(customLockBanner, forKey: Keys.customLockBanner) }
     }
 
+    @Published var showAgentStatusHUD: Bool {
+        didSet { UserDefaults.standard.set(showAgentStatusHUD, forKey: Keys.showAgentStatusHUD) }
+    }
+
+    @Published var notifyOnAgentFinish: Bool {
+        didSet { UserDefaults.standard.set(notifyOnAgentFinish, forKey: Keys.notifyOnAgentFinish) }
+    }
+
+    @Published var allowSleepAfterAgentFinish: Bool {
+        didSet { UserDefaults.standard.set(allowSleepAfterAgentFinish, forKey: Keys.allowSleepAfterAgentFinish) }
+    }
+
     @Published var emergencyExitEnabled: Bool {
         didSet {
             UserDefaults.standard.set(emergencyExitEnabled, forKey: Keys.emergencyExitEnabled)
@@ -323,6 +338,12 @@ final class Preferences: ObservableObject {
         if defaults.object(forKey: Keys.privacyMaskedApps) == nil {
             defaults.set(["1Password", "Messages", "Mail", "Slack"], forKey: Keys.privacyMaskedApps)
         }
+        if defaults.object(forKey: Keys.showAgentStatusHUD) == nil {
+            defaults.set(true, forKey: Keys.showAgentStatusHUD)
+        }
+        if defaults.object(forKey: Keys.notifyOnAgentFinish) == nil {
+            defaults.set(true, forKey: Keys.notifyOnAgentFinish)
+        }
 
         self.keepMacAwake = defaults.bool(forKey: Keys.keepMacAwake)
         self.launchAtLogin = LaunchAtLoginManager.isEnabled
@@ -384,6 +405,9 @@ final class Preferences: ObservableObject {
         self.privacyMaskEnabled = defaults.bool(forKey: Keys.privacyMaskEnabled)
         self.privacyMaskedApps = defaults.stringArray(forKey: Keys.privacyMaskedApps) ?? ["1Password", "Messages", "Mail", "Slack"]
         self.customLockBanner = defaults.string(forKey: Keys.customLockBanner) ?? ""
+        self.showAgentStatusHUD = defaults.bool(forKey: Keys.showAgentStatusHUD)
+        self.notifyOnAgentFinish = defaults.bool(forKey: Keys.notifyOnAgentFinish)
+        self.allowSleepAfterAgentFinish = defaults.bool(forKey: Keys.allowSleepAfterAgentFinish)
 
         if let data = defaults.data(forKey: Keys.activateHotkey),
            let combo = try? JSONDecoder().decode(HotkeyCombo.self, from: data) {
@@ -430,6 +454,9 @@ final class Preferences: ObservableObject {
         privacyMaskEnabled = true
         privacyMaskedApps = ["1Password", "Messages", "Mail", "Slack"]
         customLockBanner = ""
+        showAgentStatusHUD = true
+        notifyOnAgentFinish = true
+        allowSleepAfterAgentFinish = false
         emergencyExitEnabled = false
         activateHotkey = HotkeyCombo.activate
         unlockHotkey = HotkeyCombo.unlock

@@ -452,7 +452,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
             wardLook: effectiveLook,
             unlockShortcutText: Preferences.shared.unlockHotkey.displayString,
             showPhotoNotice: Preferences.shared.intruderPhotoEnabled && Preferences.shared.showIntruderPhotoNotice,
-            bannerMessage: banner
+            bannerMessage: banner,
+            showAgentStatus: Preferences.shared.showAgentStatusHUD
         )
         mirrorOverlay = overlay
 
@@ -531,6 +532,21 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
             PowerManager.shared.preventSleep()
         }
 
+        if Preferences.shared.showAgentStatusHUD || Preferences.shared.notifyOnAgentFinish || Preferences.shared.allowSleepAfterAgentFinish {
+            AgentActivityMonitor.shared.onStatusUpdate = { [weak self] text in
+                self?.mirrorOverlay?.updateAgentStatus(text)
+            }
+            AgentActivityMonitor.shared.onAgentFinished = { agentName in
+                if Preferences.shared.notifyOnAgentFinish {
+                    AgentActivityMonitor.shared.sendFinishNotification(agentName: agentName)
+                }
+                if Preferences.shared.allowSleepAfterAgentFinish {
+                    PowerManager.shared.allowSleep()
+                }
+            }
+            AgentActivityMonitor.shared.startMonitoring()
+        }
+
         lockedAt = ProcessInfo.processInfo.systemUptime
         lockState.isLocked = true
     }
@@ -545,6 +561,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         transientBannerMessage = nil
 
         PowerManager.shared.allowSleep()
+        AgentActivityMonitor.shared.stopMonitoring()
         PrivacyMaskManager.shared.stopMasking()
         inputGuard?.uninstall()
         screenMirror?.stopCapture()

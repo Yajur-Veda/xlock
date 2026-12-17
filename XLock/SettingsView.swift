@@ -399,6 +399,18 @@ private struct AutomationTab: View {
                 .padding(14)
                 .background(Color.secondary.opacity(0.08))
                 .cornerRadius(12)
+
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("AI Agent Status HUD")
+                        .font(.headline)
+
+                    Toggle("Show live AI agent & build status on lock screen", isOn: $preferences.showAgentStatusHUD)
+                    Toggle("Notify when running agent or build finishes", isOn: $preferences.notifyOnAgentFinish)
+                    Toggle("Allow Mac to sleep after agent finishes", isOn: $preferences.allowSleepAfterAgentFinish)
+                }
+                .padding(14)
+                .background(Color.secondary.opacity(0.08))
+                .cornerRadius(12)
             }
             .padding(22)
         }
