@@ -330,6 +330,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
             )
             guard_.setAppleWatchTapUnlock(enabled: Preferences.shared.appleWatchTapUnlock)
             guard_.setAndroidWatchTapUnlock(enabled: Preferences.shared.androidWatchTapUnlock)
+            guard_.setSafeScrollEnabled(Preferences.shared.safeScrollEnabled)
         }
     }
 
@@ -463,6 +464,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
             return
         }
         guard_.setAndroidWatchTapUnlock(enabled: Preferences.shared.androidWatchTapUnlock)
+        guard_.setSafeScrollEnabled(Preferences.shared.safeScrollEnabled)
+
+        if Preferences.shared.privacyMaskEnabled {
+            PrivacyMaskManager.shared.startMasking(appNames: Preferences.shared.privacyMaskedApps)
+        }
 
         guard_.onUnlockHotkey = { [weak self] in self?.unlockWithBiometrics() }
         guard_.onEmergencyExit = { [weak self] in self?.deactivateLock() }
@@ -514,6 +520,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         fellBackFromLiveGlass = false
 
         PowerManager.shared.allowSleep()
+        PrivacyMaskManager.shared.stopMasking()
         inputGuard?.uninstall()
         screenMirror?.stopCapture()
         screenMirror = nil

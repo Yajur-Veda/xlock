@@ -389,6 +389,7 @@ private struct AutomationTab: View {
 private struct DisplaysTab: View {
     @EnvironmentObject var preferences: Preferences
     @EnvironmentObject var lockState: LockState
+    @State private var newMaskedApp = ""
 
     var body: some View {
         ScrollView {
@@ -462,6 +463,45 @@ private struct DisplaysTab: View {
                     Text("Unplugging or plugging an external monitor while locked never unlocks your Mac — the lock automatically adapts to remaining displays.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                }
+                .padding(14)
+                .background(Color.secondary.opacity(0.08))
+                .cornerRadius(12)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Safe Scroll & Privacy-Masked Apps")
+                        .font(.headline)
+
+                    Toggle("Safe Scroll (allow scroll wheel while locked)", isOn: $preferences.safeScrollEnabled)
+                    Text("Let teammates or yourself scroll terminal logs without unlocking. All clicks and keystrokes stay blocked.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .padding(.leading, 20)
+
+                    Divider()
+
+                    Toggle("Blur Privacy-Masked Apps while locked", isOn: $preferences.privacyMaskEnabled)
+                    if preferences.privacyMaskEnabled {
+                        Text("Visible windows for these apps are automatically blurred while your IDE/Terminal stays clear:")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+
+                        HStack {
+                            TextField("App name (e.g. Notes, WhatsApp)", text: $newMaskedApp)
+                                .textFieldStyle(.roundedBorder)
+                            Button("Add") {
+                                let trimmed = newMaskedApp.trimmingCharacters(in: .whitespacesAndNewlines)
+                                if !trimmed.isEmpty && !preferences.privacyMaskedApps.contains(trimmed) {
+                                    preferences.privacyMaskedApps.append(trimmed)
+                                }
+                                newMaskedApp = ""
+                            }
+                        }
+
+                        FlowTagsView(items: preferences.privacyMaskedApps) { item in
+                            preferences.privacyMaskedApps.removeAll { $0 == item }
+                        }
+                    }
                 }
                 .padding(14)
                 .background(Color.secondary.opacity(0.08))
@@ -966,6 +1006,34 @@ private struct AdvancedTab: View {
 }
 
 // MARK: - Helpers
+
+private struct FlowTagsView: View {
+    let items: [String]
+    let onRemove: (String) -> Void
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 105), spacing: 6)], alignment: .leading, spacing: 6) {
+            ForEach(items, id: \.self) { item in
+                HStack(spacing: 4) {
+                    Text(item)
+                        .font(.caption)
+                        .lineLimit(1)
+                    Button {
+                        onRemove(item)
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.caption2)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Color.secondary.opacity(0.16))
+                .cornerRadius(6)
+            }
+        }
+    }
+}
 
 private struct StatusBadge: View {
     let label: String
