@@ -38,6 +38,7 @@ final class InputGuard: NSObject {
     nonisolated(unsafe) private var menuBarThreshold: CGFloat = 50
 
     nonisolated(unsafe) var onUnlockHotkey: (() -> Void)?
+    nonisolated(unsafe) var onWatchTapUnlock: (() -> Void)?
     nonisolated(unsafe) var onEmergencyExit: (() -> Void)?
     nonisolated(unsafe) var onKeyboardIntrusion: (() -> Void)?
     nonisolated(unsafe) var onPointerIntrusion: (() -> Void)?
@@ -242,7 +243,7 @@ final class InputGuard: NSObject {
                 let now = CACurrentMediaTime()
                 if now - lastWatchPromptTime > 5.0 {
                     lastWatchPromptTime = now
-                    if let cb = onUnlockHotkey {
+                    if let cb = onWatchTapUnlock ?? onUnlockHotkey {
                         Task { @MainActor in cb() }
                     }
                     return nil
@@ -288,7 +289,7 @@ final class InputGuard: NSObject {
             let now = CACurrentMediaTime()
             if now - lastWatchPromptTime > 5.0 {
                 lastWatchPromptTime = now
-                if let cb = onUnlockHotkey {
+                if let cb = onWatchTapUnlock ?? onUnlockHotkey {
                     Task { @MainActor in cb() }
                 }
                 return nil

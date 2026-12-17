@@ -213,6 +213,7 @@ private struct LockAndUnlockTab: View {
     @EnvironmentObject var preferences: Preferences
     @State private var testAuthResult: String?
     @State private var isTesting = false
+    @State private var watchStatus = Authenticator.shared.isWatchAvailable()
 
     var body: some View {
         ScrollView {
@@ -239,8 +240,36 @@ private struct LockAndUnlockTab: View {
                         .foregroundStyle(.secondary)
                         .padding(.leading, 20)
 
+                    HStack(spacing: 8) {
+                        Circle()
+                            .fill(watchStatus.available ? Color.green : Color.orange)
+                            .frame(width: 8, height: 8)
+                        Text(watchStatus.available ? "Apple Watch detected & ready" : watchStatus.reason)
+                            .font(.caption)
+                            .foregroundStyle(watchStatus.available ? .green : .orange)
+                        Spacer()
+                        Button("Recheck") {
+                            watchStatus = Authenticator.shared.isWatchAvailable()
+                        }
+                        .font(.caption)
+                    }
+                    .padding(8)
+                    .background(Color.secondary.opacity(0.08))
+                    .cornerRadius(8)
+
                     HStack {
-                        Button(isTesting ? "Testing..." : "Send Test to Apple Watch / Touch ID") {
+                        Button(isTesting ? "Waiting for Watch..." : "Send Test to Apple Watch") {
+                            isTesting = true
+                            testAuthResult = nil
+                            Authenticator.shared.testWatchAuthentication { _, message in
+                                isTesting = false
+                                testAuthResult = message
+                                watchStatus = Authenticator.shared.isWatchAvailable()
+                            }
+                        }
+                        .disabled(isTesting)
+
+                        Button("Test Touch ID") {
                             isTesting = true
                             testAuthResult = nil
                             Authenticator.shared.testAuthentication { _, message in
