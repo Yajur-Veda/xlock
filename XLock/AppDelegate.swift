@@ -21,6 +21,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
     var lockState: LockState!
 
     var preferencesWindow: NSWindow?
+    var onboardingWindow: NSWindow?
     var secondaryWindows: [NSWindow] = []
     var secondaryOverlays: [MirrorOverlay] = []
     var activationHotkey: GlobalHotkey?
@@ -49,7 +50,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self = self else { return }
             if !self.lockState.allPermissionsReady {
-                self.showPreferences()
+                self.showOnboardingWizard()
             }
         }
     }
@@ -156,6 +157,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         let prefsItem = NSMenuItem(title: "Settings...", action: #selector(showPreferences), keyEquivalent: ",")
         prefsItem.target = self
         menu.addItem(prefsItem)
+
+        let wizardItem = NSMenuItem(title: "Permissions Setup Wizard...", action: #selector(showOnboardingWizard), keyEquivalent: "")
+        wizardItem.target = self
+        menu.addItem(wizardItem)
 
         let updatesItem = NSMenuItem(title: "Check for Updates...", action: #selector(checkForUpdates), keyEquivalent: "")
         updatesItem.target = self
@@ -635,6 +640,36 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
 
     // MARK: - Settings
 
+    @objc func showOnboardingWizard() {
+        lockState.recheckPermissions()
+        if let window = onboardingWindow {
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+
+        let root = OnboardingView { [weak self] in
+            self?.onboardingWindow?.close()
+            self?.onboardingWindow = nil
+            self?.showPreferences()
+        }
+        .environmentObject(lockState)
+        .environmentObject(Preferences.shared)
+
+        let hosting = NSHostingController(rootView: root)
+        let window = NSWindow(contentViewController: hosting)
+        window.title = "X Lock Setup"
+        window.styleMask = [.titled, .closable]
+        window.setContentSize(NSSize(width: 520, height: 420))
+        window.center()
+        window.isReleasedWhenClosed = false
+        window.collectionBehavior = [.moveToActiveSpace]
+        window.delegate = self
+        onboardingWindow = window
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
     @objc func showPreferences() {
         openPreferences(tab: .overview)
     }
@@ -760,6 +795,8 @@ extension AppDelegate: NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         if notification.object as? NSWindow === preferencesWindow {
             preferencesWindow = nil
+        } else if notification.object as? NSWindow === onboardingWindow {
+            onboardingWindow = nil
         }
     }
 

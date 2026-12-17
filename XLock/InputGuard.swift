@@ -45,6 +45,29 @@ final class InputGuard: NSObject {
     static func inputMonitoringGranted() -> Bool { CGPreflightListenEventAccess() }
     static func permissionsReady() -> Bool { accessibilityGranted() && inputMonitoringGranted() }
 
+    /// Verifies that macOS actually allows creating a CGEventTap before locking.
+    static func dryRunCheck() -> (ok: Bool, reason: String) {
+        guard accessibilityGranted() else {
+            return (false, "Accessibility permission is missing.")
+        }
+        guard inputMonitoringGranted() else {
+            return (false, "Input Monitoring permission is missing.")
+        }
+        let mask: CGEventMask = (1 << UInt64(CGEventType.keyDown.rawValue))
+        guard let testTap = CGEvent.tapCreate(
+            tap: .cgSessionEventTap,
+            place: .headInsertEventTap,
+            options: .defaultTap,
+            eventsOfInterest: mask,
+            callback: { _, _, event, _ in Unmanaged.passRetained(event) },
+            userInfo: nil
+        ) else {
+            return (false, "CGEventTap blocked by macOS. Toggle permissions off/on in System Settings.")
+        }
+        CGEvent.tapEnable(tap: testTap, enable: false)
+        return (true, "Event tap verified — ready to lock.")
+    }
+
     static func requestPermissions() {
         if !accessibilityGranted() {
             let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
