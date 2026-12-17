@@ -11,7 +11,7 @@
 [![Platform](https://img.shields.io/badge/platform-macOS%20Sonoma%2014+-lightgrey.svg?style=flat-square)](https://github.com/shubhransh-gupta/xlock)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 
-🌐 **Website:** [shubhransh-gupta.github.io/xlock](https://shubhransh-gupta.github.io/xlock)
+🌐 **Website:** [xlock.vercel.app](https://xlock.vercel.app)
 
 X Lock (formerly MirrorLock) is a free, open-source native macOS menu bar app for **botsitting** — leaving your AI coding agents (Claude Code, Cursor, Copilot, Codex, etc.) running while you step away. It shields your desktop behind **Clear Glass** (zero Screen Recording needed) or **Live Glass** and hard-locks keyboard, mouse, and trackpad at the macOS event-tap level. Your screen stays visible so you can watch the agent work, while nothing can be touched. Unlock instantly with Touch ID, Apple Watch, Android Watch, or your password.
 
