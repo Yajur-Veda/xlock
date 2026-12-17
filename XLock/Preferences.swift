@@ -142,6 +142,9 @@ final class Preferences: ObservableObject {
         static let intruderPhotoRetentionDays = "intruderPhotoRetentionDays"
         static let appTheme = "appTheme"
         static let appAccent = "appAccent"
+        static let safeScrollEnabled = "safeScrollEnabled"
+        static let privacyMaskEnabled = "privacyMaskEnabled"
+        static let privacyMaskedApps = "privacyMaskedApps"
     }
 
     @Published var keepMacAwake: Bool {
@@ -236,6 +239,21 @@ final class Preferences: ObservableObject {
         }
     }
 
+    @Published var safeScrollEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(safeScrollEnabled, forKey: Keys.safeScrollEnabled)
+            onShortcutsChanged?()
+        }
+    }
+
+    @Published var privacyMaskEnabled: Bool {
+        didSet { UserDefaults.standard.set(privacyMaskEnabled, forKey: Keys.privacyMaskEnabled) }
+    }
+
+    @Published var privacyMaskedApps: [String] {
+        didSet { UserDefaults.standard.set(privacyMaskedApps, forKey: Keys.privacyMaskedApps) }
+    }
+
     @Published var emergencyExitEnabled: Bool {
         didSet {
             UserDefaults.standard.set(emergencyExitEnabled, forKey: Keys.emergencyExitEnabled)
@@ -294,6 +312,12 @@ final class Preferences: ObservableObject {
         if defaults.object(forKey: Keys.intruderPhotoRetentionDays) == nil {
             defaults.set(30, forKey: Keys.intruderPhotoRetentionDays)
         }
+        if defaults.object(forKey: Keys.privacyMaskEnabled) == nil {
+            defaults.set(true, forKey: Keys.privacyMaskEnabled)
+        }
+        if defaults.object(forKey: Keys.privacyMaskedApps) == nil {
+            defaults.set(["1Password", "Messages", "Mail", "Slack"], forKey: Keys.privacyMaskedApps)
+        }
 
         self.keepMacAwake = defaults.bool(forKey: Keys.keepMacAwake)
         self.launchAtLogin = LaunchAtLoginManager.isEnabled
@@ -351,6 +375,9 @@ final class Preferences: ObservableObject {
         }
 
         self.emergencyExitEnabled = defaults.bool(forKey: Keys.emergencyExitEnabled)
+        self.safeScrollEnabled = defaults.bool(forKey: Keys.safeScrollEnabled)
+        self.privacyMaskEnabled = defaults.bool(forKey: Keys.privacyMaskEnabled)
+        self.privacyMaskedApps = defaults.stringArray(forKey: Keys.privacyMaskedApps) ?? ["1Password", "Messages", "Mail", "Slack"]
 
         if let data = defaults.data(forKey: Keys.activateHotkey),
            let combo = try? JSONDecoder().decode(HotkeyCombo.self, from: data) {
@@ -393,6 +420,9 @@ final class Preferences: ObservableObject {
         intruderPhotoRetentionDays = 30
         appTheme = .system
         appAccent = .blue
+        safeScrollEnabled = false
+        privacyMaskEnabled = true
+        privacyMaskedApps = ["1Password", "Messages", "Mail", "Slack"]
         emergencyExitEnabled = false
         activateHotkey = HotkeyCombo.activate
         unlockHotkey = HotkeyCombo.unlock

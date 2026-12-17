@@ -30,6 +30,7 @@ final class InputGuard: NSObject {
 
     nonisolated(unsafe) private var appleWatchTapUnlock: Bool = false
     nonisolated(unsafe) private var androidWatchTapUnlock: Bool = false
+    nonisolated(unsafe) private var safeScrollEnabled: Bool = false
 
     nonisolated(unsafe) private var overlayWindowID: CGWindowID = 0
     nonisolated(unsafe) private var appPID: pid_t = 0
@@ -176,6 +177,10 @@ final class InputGuard: NSObject {
         androidWatchTapUnlock = enabled
     }
 
+    func setSafeScrollEnabled(_ enabled: Bool) {
+        safeScrollEnabled = enabled
+    }
+
     func registerSecondaryOverlay(_ id: CGWindowID) {
         secondaryOverlayIDs.insert(id)
     }
@@ -258,6 +263,10 @@ final class InputGuard: NSObject {
         if type.rawValue == kSystemDefined {
             fireKeyboardIntrusion()
             return nil
+        }
+
+        if safeScrollEnabled && type == .scrollWheel {
+            return Unmanaged.passRetained(event)
         }
 
         let isMouse = type == .leftMouseDown || type == .leftMouseUp ||
