@@ -16,6 +16,8 @@ final class MirrorOverlay {
     private let photoNoticePill: NSView
     private let bannerPill: NSView
     private let bannerLabel: NSTextField
+    private let agentStatusPill: NSView
+    private let agentStatusLabel: NSTextField
 
     private var hideEyeTask: DispatchWorkItem?
     private var hideReactionTask: DispatchWorkItem?
@@ -26,6 +28,7 @@ final class MirrorOverlay {
         unlockShortcutText: String,
         showPhotoNotice: Bool,
         bannerMessage: String = "",
+        showAgentStatus: Bool = false,
         isSecondary: Bool = false
     ) {
         let window = NSWindow(
@@ -66,6 +69,9 @@ final class MirrorOverlay {
         let (bannerPill, bannerLabel) = MirrorOverlay.makeBannerPill(in: container, text: bannerMessage)
         bannerPill.isHidden = isSecondary || bannerMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 
+        let (agentStatusPill, agentStatusLabel) = MirrorOverlay.makeAgentStatusPill(in: container)
+        agentStatusPill.isHidden = isSecondary || !showAgentStatus
+
         if !isSecondary {
             MirrorOverlay.addCornerBrandMark(in: container)
         }
@@ -84,6 +90,8 @@ final class MirrorOverlay {
         self.photoNoticePill = photoNoticePill
         self.bannerPill = bannerPill
         self.bannerLabel = bannerLabel
+        self.agentStatusPill = agentStatusPill
+        self.agentStatusLabel = agentStatusLabel
 
         applyWardLook(wardLook)
         window.makeKeyAndOrderFront(nil)
@@ -107,6 +115,10 @@ final class MirrorOverlay {
 
     func updateUnlockHint(_ unlockShortcutText: String) {
         hintLabel.stringValue = "Input locked · Press \(unlockShortcutText) to unlock"
+    }
+
+    func updateAgentStatus(_ text: String) {
+        agentStatusLabel.stringValue = text
     }
 
     func flashUnlockHint() {
@@ -348,6 +360,29 @@ final class MirrorOverlay {
         label.alignment = .center
         label.lineBreakMode = .byTruncatingTail
         label.frame = CGRect(x: 16, y: 9, width: width - 32, height: 20)
+        pill.addSubview(label)
+
+        container.addSubview(pill)
+        return (pill, label)
+    }
+
+    private static func makeAgentStatusPill(in container: NSView) -> (NSView, NSTextField) {
+        let width: CGFloat = 230
+        let height: CGFloat = 28
+        let pill = NSView(frame: CGRect(x: 18, y: 18, width: width, height: height))
+        pill.wantsLayer = true
+        pill.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.62).cgColor
+        pill.layer?.cornerRadius = 14
+        pill.layer?.borderWidth = 1
+        pill.layer?.borderColor = NSColor.white.withAlphaComponent(0.18).cgColor
+        pill.autoresizingMask = [.maxXMargin, .maxYMargin]
+
+        let label = NSTextField(labelWithString: "Monitoring agents & builds…")
+        label.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+        label.textColor = NSColor.white.withAlphaComponent(0.88)
+        label.alignment = .left
+        label.lineBreakMode = .byTruncatingTail
+        label.frame = CGRect(x: 12, y: 6, width: width - 24, height: 16)
         pill.addSubview(label)
 
         container.addSubview(pill)
