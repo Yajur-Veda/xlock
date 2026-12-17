@@ -119,7 +119,7 @@ final class Authenticator {
         let hostName = Host.current().localizedName ?? "your Mac"
         context.evaluatePolicy(
             watchOnlyPolicy,
-            localizedReason: "approve X Lock test on \(hostName)"
+            localizedReason: "approve XLock test on \(hostName)"
         ) { success, evalError in
             DispatchQueue.main.async {
                 if success {
@@ -147,7 +147,7 @@ final class Authenticator {
 
         context.evaluatePolicy(
             policy,
-            localizedReason: "test Touch ID and Apple Watch authentication for X Lock"
+            localizedReason: "test Touch ID and Apple Watch authentication for XLock"
         ) { success, evalError in
             DispatchQueue.main.async {
                 if success {

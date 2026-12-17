@@ -3,7 +3,7 @@ cask "xlock" do
   sha256 "3444bfc0ad004eb36aa5595b905e025b6f74c9e42f4a97884ab03196635495db"
 
   url "https://github.com/shubhransh-gupta/xlock/releases/download/v#{version}/XLock-#{version}.pkg"
-  name "X Lock"
+  name "XLock"
   desc "Lock keyboard & mouse behind Clear Glass or Live Glass for AI botsitting"
   homepage "https://github.com/shubhransh-gupta/xlock"
 

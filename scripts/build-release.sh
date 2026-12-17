@@ -28,7 +28,7 @@ CASK_DIR="$ROOT/Casks"
 CASK_FILE="$CASK_DIR/xlock.rb"
 
 echo "==========================================="
-echo "Building X Lock (XLock) ${VERSION}..."
+echo "Building XLock ${VERSION}..."
 echo "==========================================="
 
 SIGN_IDENTITY="${CODE_SIGN_IDENTITY:-}"
@@ -90,7 +90,7 @@ cask "xlock" do
   sha256 "${PKG_SHA256}"
 
   url "https://github.com/shubhransh-gupta/xlock/releases/download/v#{version}/XLock-#{version}.pkg"
-  name "X Lock"
+  name "XLock"
   desc "Lock keyboard & mouse behind Clear Glass or Live Glass for AI botsitting"
   homepage "https://github.com/shubhransh-gupta/xlock"
 

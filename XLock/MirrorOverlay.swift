@@ -390,7 +390,7 @@ final class MirrorOverlay {
     }
 
     private static func addCornerBrandMark(in container: NSView) {
-        let label = NSTextField(labelWithString: "X Lock")
+        let label = NSTextField(labelWithString: "XLock")
         label.font = .systemFont(ofSize: 11, weight: .semibold)
         label.textColor = NSColor.white.withAlphaComponent(0.45)
         label.alignment = .right

@@ -95,7 +95,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         statusBarItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusBarItem?.button?.image = NSImage(
             systemSymbolName: "lock.rectangle.on.rectangle",
-            accessibilityDescription: "X Lock"
+            accessibilityDescription: "XLock"
         )
 
         let menu = NSMenu()
@@ -103,7 +103,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
 
         let activateCombo = Preferences.shared.activateHotkey
         toggleMenuItem = NSMenuItem(
-            title: "Activate X Lock (\(activateCombo.displayString))",
+            title: "Activate XLock (\(activateCombo.displayString))",
             action: #selector(toggleLock),
             keyEquivalent: ""
         )
@@ -190,7 +190,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
 
         menu.addItem(NSMenuItem.separator())
 
-        let quitItem = NSMenuItem(title: "Quit X Lock", action: #selector(quitApp), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: "Quit XLock", action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
 
@@ -312,9 +312,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         let activateCombo = Preferences.shared.activateHotkey
         let unlockCombo = Preferences.shared.unlockHotkey
         if mirrorOverlay != nil {
-            toggleMenuItem?.title = "Deactivate X Lock"
+            toggleMenuItem?.title = "Deactivate XLock"
         } else {
-            toggleMenuItem?.title = "Activate X Lock (\(activateCombo.displayString))"
+            toggleMenuItem?.title = "Activate XLock (\(activateCombo.displayString))"
         }
         unlockMenuItem?.title = "Unlock with Touch ID / Apple Watch (\(unlockCombo.displayString))..."
         autoLockStatusMenuItem?.title = autoLockMenuTitle()
@@ -667,7 +667,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         for o in secondaryOverlays { o.window.level = .screenSaver }
 
         let hostName = Host.current().localizedName ?? "your Mac"
-        Authenticator.shared.evaluateUnlock(reason: "unlock \(hostName) with X Lock") { [weak self] success, evalError in
+        Authenticator.shared.evaluateUnlock(reason: "unlock \(hostName) with XLock") { [weak self] success, evalError in
             guard let self else { return }
             self.isAuthenticating = false
             if success, self.mirrorOverlay != nil {
@@ -695,7 +695,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
 
         isAuthenticating = true
         let hostName = Host.current().localizedName ?? "your Mac"
-        Authenticator.shared.evaluateWatchOnlyUnlock(reason: "unlock \(hostName) with X Lock") { [weak self] success, _ in
+        Authenticator.shared.evaluateWatchOnlyUnlock(reason: "unlock \(hostName) with XLock") { [weak self] success, _ in
             guard let self else { return }
             self.isAuthenticating = false
             if success, self.mirrorOverlay != nil {
@@ -745,7 +745,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
 
         let hosting = NSHostingController(rootView: root)
         let window = NSWindow(contentViewController: hosting)
-        window.title = "X Lock Setup"
+        window.title = "XLock Setup"
         window.styleMask = [.titled, .closable]
         window.setContentSize(NSSize(width: 520, height: 420))
         window.center()
@@ -785,7 +785,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
 
         let hosting = NSHostingController(rootView: root)
         let window = NSWindow(contentViewController: hosting)
-        window.title = "X Lock Settings"
+        window.title = "XLock Settings"
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.setContentSize(NSSize(width: 660, height: 520))
         window.center()
@@ -806,7 +806,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         let alert = NSAlert()
         alert.messageText = "Permissions Required"
         alert.informativeText = """
-            X Lock needs Accessibility and Input Monitoring permissions to lock your \
+            XLock needs Accessibility and Input Monitoring permissions to lock your \
             keyboard, mouse, and trackpad.
             """
         alert.alertStyle = .warning
@@ -827,7 +827,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         let alert = NSAlert()
         alert.messageText = "Could Not Lock Input"
         alert.informativeText = """
-            X Lock could not install the input lock. Check Accessibility and \
+            XLock could not install the input lock. Check Accessibility and \
             Input Monitoring permissions in System Settings.
             """
         alert.alertStyle = .critical
@@ -840,7 +840,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         alert.messageText = count == 1
             ? "1 Failed Unlock Photographed"
             : "\(count) Failed Unlocks Photographed"
-        alert.informativeText = "Someone failed to unlock X Lock while you were away. Photos are stored locally on your Mac."
+        alert.informativeText = "Someone failed to unlock XLock while you were away. Photos are stored locally on your Mac."
         alert.alertStyle = .informational
         alert.addButton(withTitle: "View Photos")
         alert.addButton(withTitle: "Dismiss")
@@ -853,7 +853,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         let alert = NSAlert()
         alert.messageText = "Switched to Clear Glass"
         alert.informativeText = """
-            Screen Recording permission was turned off while locked, so X Lock switched \
+            Screen Recording permission was turned off while locked, so XLock switched \
             to Clear Glass and kept your Mac locked.
             """
         alert.alertStyle = .informational

@@ -87,7 +87,7 @@ final class AgentActivityMonitor {
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }
             let content = UNMutableNotificationContent()
-            content.title = "X Lock — \(agentName) Finished"
+            content.title = "XLock — \(agentName) Finished"
             content.body = "Your background task completed while your Mac was locked."
             content.sound = .default
             let req = UNNotificationRequest(
