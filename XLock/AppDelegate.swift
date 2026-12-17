@@ -33,6 +33,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
     private var activeWardLook: WardLook = .clearGlass
     private var fellBackFromLiveGlass = false
     private var sessionIntruderPhotoCount = 0
+    private var transientBannerMessage: String?
     private var selectedSettingsTab: SettingsTab = .overview
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -65,6 +66,27 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         guard mirrorOverlay == nil else { return false }
         showPreferences()
         return false
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls {
+            guard url.scheme?.lowercased() == "xlock" else { continue }
+            let host = url.host?.lowercased() ?? ""
+            let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            let msg = components?.queryItems?.first(where: { $0.name == "message" })?.value
+
+            switch host {
+            case "lock":
+                transientBannerMessage = msg
+                if mirrorOverlay == nil { activateLock() }
+            case "unlock":
+                if mirrorOverlay != nil { unlockWithBiometrics() }
+            case "settings":
+                showPreferences()
+            default:
+                break
+            }
+        }
     }
 
     // MARK: - Setup
@@ -424,11 +446,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         let effectiveLook = computeEffectiveWardLook()
         activeWardLook = effectiveLook
 
+        let banner = transientBannerMessage ?? Preferences.shared.customLockBanner
         let overlay = MirrorOverlay(
             screenFrame: frame,
             wardLook: effectiveLook,
             unlockShortcutText: Preferences.shared.unlockHotkey.displayString,
-            showPhotoNotice: Preferences.shared.intruderPhotoEnabled && Preferences.shared.showIntruderPhotoNotice
+            showPhotoNotice: Preferences.shared.intruderPhotoEnabled && Preferences.shared.showIntruderPhotoNotice,
+            bannerMessage: banner
         )
         mirrorOverlay = overlay
 
@@ -518,6 +542,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         let didFallback = fellBackFromLiveGlass
         sessionIntruderPhotoCount = 0
         fellBackFromLiveGlass = false
+        transientBannerMessage = nil
 
         PowerManager.shared.allowSleep()
         PrivacyMaskManager.shared.stopMasking()

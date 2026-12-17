@@ -316,6 +316,27 @@ private struct LockAndUnlockTab: View {
                 .padding(14)
                 .background(Color.secondary.opacity(0.08))
                 .cornerRadius(12)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Custom Lock Banner & CLI")
+                        .font(.headline)
+
+                    TextField("Sticky note shown on lock screen (optional)", text: $preferences.customLockBanner)
+                        .textFieldStyle(.roundedBorder)
+
+                    Text("Trigger from terminal or AI agent hooks via URL scheme:")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+
+                    Text("open \"xlock://lock?message=Claude%20Code%20running\"")
+                        .font(.caption.monospaced())
+                        .padding(6)
+                        .background(Color.black.opacity(0.12))
+                        .cornerRadius(6)
+                }
+                .padding(14)
+                .background(Color.secondary.opacity(0.08))
+                .cornerRadius(12)
             }
             .padding(22)
         }

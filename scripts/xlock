@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+X Lock CLI — Control X Lock from terminal or AI agent hooks
+
+Usage:
+  xlock lock [--message "Deploying prod — don't touch!"]
+  xlock unlock
+  xlock settings
+  xlock status
+EOF
+}
+
+cmd="${1:-}"
+shift || true
+
+case "$cmd" in
+  lock)
+    msg=""
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        -m|--message)
+          msg="${2:-}"
+          shift 2
+          ;;
+        *)
+          shift
+          ;;
+      esac
+    done
+    if [[ -n "$msg" ]]; then
+      encoded="$(python3 -c 'import urllib.parse, sys; print(urllib.parse.quote(sys.argv[1]))' "$msg")"
+      open "xlock://lock?message=${encoded}"
+    else
+      open "xlock://lock"
+    fi
+    ;;
+  unlock)
+    open "xlock://unlock"
+    ;;
+  settings)
+    open "xlock://settings"
+    ;;
+  status)
+    if pgrep -xq "XLock" 2>/dev/null; then
+      echo "XLock is running."
+    else
+      echo "XLock is not running."
+    fi
+    ;;
+  *)
+    usage
+    exit 1
+    ;;
+esac
