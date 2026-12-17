@@ -115,6 +115,7 @@ struct SettingsView: View {
 private struct OverviewTab: View {
     @EnvironmentObject var lockState: LockState
     @EnvironmentObject var preferences: Preferences
+    @EnvironmentObject var photoManager: IntruderPhotoManager
 
     var body: some View {
         ScrollView {
@@ -148,6 +149,29 @@ private struct OverviewTab: View {
                                 activeText: preferences.wardLook.title, inactiveText: "")
                     StatusBadge(label: "Keep Awake", active: preferences.keepMacAwake,
                                 activeText: "On", inactiveText: "Off")
+                }
+
+                if !photoManager.photos.isEmpty {
+                    HStack(spacing: 12) {
+                        Image(systemName: "camera.viewfinder")
+                            .font(.title3)
+                            .foregroundStyle(.orange)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(photoManager.photos.count) Intruder Photo\(photoManager.photos.count == 1 ? "" : "s") Captured")
+                                .font(.subheadline.bold())
+                            Text("View who tried to unlock your Mac directly inside X Lock.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("View Photos") {
+                            NotificationCenter.default.post(name: .xlockSelectSettingsTab, object: SettingsTab.intruderPhoto)
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                    .padding(12)
+                    .background(Color.orange.opacity(0.12))
+                    .cornerRadius(12)
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
@@ -699,6 +723,7 @@ private struct IntruderPhotoTab: View {
     @EnvironmentObject var photoManager: IntruderPhotoManager
 
     @State private var testPhotoStatus: String?
+    @State private var selectedPhotoURL: URL?
 
     var body: some View {
         ScrollView {
@@ -791,22 +816,31 @@ private struct IntruderPhotoTab: View {
                             .foregroundStyle(.secondary)
                             .padding(.vertical, 12)
                     } else {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 10)], spacing: 10) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 12)], spacing: 12) {
                             ForEach(photoManager.photos, id: \.self) { url in
-                                VStack(spacing: 4) {
-                                    if let img = NSImage(contentsOf: url) {
-                                        Image(nsImage: img)
-                                            .resizable()
-                                            .aspectRatio(contentMode: .fill)
-                                            .frame(width: 110, height: 80)
-                                            .clipped()
-                                            .cornerRadius(8)
+                                Button {
+                                    selectedPhotoURL = url
+                                } label: {
+                                    VStack(spacing: 5) {
+                                        if let img = NSImage(contentsOf: url) {
+                                            Image(nsImage: img)
+                                                .resizable()
+                                                .aspectRatio(contentMode: .fill)
+                                                .frame(width: 130, height: 92)
+                                                .clipped()
+                                                .cornerRadius(8)
+                                                .overlay(
+                                                    RoundedRectangle(cornerRadius: 8)
+                                                        .stroke(Color.secondary.opacity(0.25), lineWidth: 1)
+                                                )
+                                        }
+                                        Text(photoManager.formattedTimestamp(for: url))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
                                     }
-                                    Text(url.lastPathComponent)
-                                        .font(.caption2)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(1)
                                 }
+                                .buttonStyle(.plain)
                             }
                         }
                     }
@@ -818,6 +852,23 @@ private struct IntruderPhotoTab: View {
             .padding(22)
         }
         .onAppear { photoManager.reloadPhotos() }
+        .sheet(item: Binding(
+            get: { selectedPhotoURL.map { SelectedPhotoItem(url: $0) } },
+            set: { selectedPhotoURL = $0?.url }
+        )) { item in
+            IntruderPhotoLightboxView(
+                photoURL: item.url,
+                photos: photoManager.photos,
+                formattedTime: photoManager.formattedTimestamp(for: item.url),
+                onSelect: { selectedPhotoURL = $0 },
+                onDelete: {
+                    let current = item.url
+                    selectedPhotoURL = nil
+                    photoManager.deletePhoto(at: current)
+                },
+                onClose: { selectedPhotoURL = nil }
+            )
+        }
     }
 
     private func exportPhotos() {
@@ -1151,6 +1202,81 @@ private struct AdvancedTab: View {
 }
 
 // MARK: - Helpers
+
+private struct SelectedPhotoItem: Identifiable {
+    let url: URL
+    var id: URL { url }
+}
+
+private struct IntruderPhotoLightboxView: View {
+    let photoURL: URL
+    let photos: [URL]
+    let formattedTime: String
+    let onSelect: (URL) -> Void
+    let onDelete: () -> Void
+    let onClose: () -> Void
+
+    private var currentIndex: Int? {
+        photos.firstIndex(of: photoURL)
+    }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Intruder Photo")
+                        .font(.headline)
+                    Text(formattedTime)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Close", action: onClose)
+            }
+
+            if let img = NSImage(contentsOf: photoURL) {
+                Image(nsImage: img)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(maxWidth: 520, maxHeight: 360)
+                    .cornerRadius(12)
+            } else {
+                Text("Unable to load photo.")
+                    .foregroundStyle(.secondary)
+                    .frame(height: 240)
+            }
+
+            HStack {
+                if let idx = currentIndex {
+                    Button("← Previous") {
+                        onSelect(photos[idx - 1])
+                    }
+                    .disabled(idx == 0)
+
+                    Button("Next →") {
+                        onSelect(photos[idx + 1])
+                    }
+                    .disabled(idx >= photos.count - 1)
+                }
+
+                Spacer()
+
+                Button("Save Copy…") {
+                    let panel = NSSavePanel()
+                    panel.nameFieldStringValue = photoURL.lastPathComponent
+                    if panel.runModal() == .OK, let dest = panel.url {
+                        try? FileManager.default.removeItem(at: dest)
+                        try? FileManager.default.copyItem(at: photoURL, to: dest)
+                    }
+                }
+
+                Button("Delete", role: .destructive, action: onDelete)
+            }
+        }
+        .padding(20)
+        .frame(width: 560)
+    }
+}
 
 private struct FlowTagsView: View {
     let items: [String]

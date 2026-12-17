@@ -121,12 +121,28 @@ final class IntruderPhotoManager: NSObject, ObservableObject {
         reloadPhotos()
     }
 
+    func deletePhoto(at url: URL) {
+        try? FileManager.default.removeItem(at: url)
+        reloadPhotos()
+    }
+
     func deleteAllPhotos() {
         let fm = FileManager.default
         for url in photos {
             try? fm.removeItem(at: url)
         }
         reloadPhotos()
+    }
+
+    func formattedTimestamp(for url: URL) -> String {
+        if let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+           let created = attrs[.creationDate] as? Date {
+            let df = DateFormatter()
+            df.dateStyle = .medium
+            df.timeStyle = .short
+            return df.string(from: created)
+        }
+        return url.lastPathComponent
     }
 
     func openInFinder() {
