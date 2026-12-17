@@ -18,7 +18,7 @@ struct OnboardingView: View {
                     .font(.system(size: 38))
                     .foregroundStyle(preferences.appAccent.color)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Welcome to X Lock")
+                    Text("Welcome to XLock")
                         .font(.title2.bold())
                     Text("Two quick permissions and you're ready to botsit safely.")
                         .font(.subheadline)
@@ -32,7 +32,7 @@ struct OnboardingView: View {
                 OnboardingStepCard(
                     stepNumber: 1,
                     title: "Accessibility",
-                    detail: "Allows X Lock to intercept and block keyboard & mouse input.",
+                    detail: "Allows XLock to intercept and block keyboard & mouse input.",
                     granted: lockState.accessibilityGranted,
                     buttonTitle: "Open Accessibility",
                     action: {
@@ -78,7 +78,7 @@ struct OnboardingView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
                             .foregroundStyle(.orange)
-                        Text("Updated X Lock? If System Settings already shows them ON, toggle them OFF → ON or reset:")
+                        Text("Updated XLock? If System Settings already shows them ON, toggle them OFF → ON or reset:")
                             .font(.caption2)
                             .foregroundStyle(.orange)
                         Spacer()
@@ -107,7 +107,7 @@ struct OnboardingView: View {
 
                 Spacer()
 
-                Button("Continue to X Lock") {
+                Button("Continue to XLock") {
                     onComplete()
                 }
                 .buttonStyle(.borderedProminent)

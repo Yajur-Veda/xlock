@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/icon-512.png" width="110" alt="X Lock App Icon" />
+  <img src="docs/assets/icon-512.png" width="110" alt="XLock App Icon" />
 </p>
 
-# X Lock
+# XLock
 
 **Watch your AI work. Touch nothing.**
 
@@ -13,7 +13,7 @@
 
 🌐 **Website:** [xlock.vercel.app](https://xlock.vercel.app)
 
-X Lock (formerly MirrorLock) is a free, open-source native macOS menu bar app for **botsitting** — leaving your AI coding agents (Claude Code, Cursor, Copilot, Codex, etc.) running while you step away. It shields your desktop behind **Clear Glass** (zero Screen Recording needed) or **Live Glass** and hard-locks keyboard, mouse, and trackpad at the macOS event-tap level. Your screen stays visible so you can watch the agent work, while nothing can be touched. Unlock instantly with Touch ID, Apple Watch, Android Watch, or your password.
+XLock (formerly MirrorLock) is a free, open-source native macOS menu bar app for **botsitting** — leaving your AI coding agents (Claude Code, Cursor, Copilot, Codex, etc.) running while you step away. It shields your desktop behind **Clear Glass** (zero Screen Recording needed) or **Live Glass** and hard-locks keyboard, mouse, and trackpad at the macOS event-tap level. Your screen stays visible so you can watch the agent work, while nothing can be touched. Unlock instantly with Touch ID, Apple Watch, Android Watch, or your password.
 
 ---
 
@@ -59,4 +59,4 @@ Or download the `.pkg` or `.zip` directly from [Releases](https://github.com/shu
 
 ## 📄 License
 
-X Lock is released under the MIT License. See [LICENSE](LICENSE) for details.
+XLock is released under the MIT License. See [LICENSE](LICENSE) for details.

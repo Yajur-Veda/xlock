@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-X Lock CLI — Control X Lock from terminal or AI agent hooks
+XLock CLI — Control XLock from terminal or AI agent hooks
 
 Usage:
   xlock lock [--message "Deploying prod — don't touch!"]

@@ -1,5 +1,5 @@
 /**
- * X Lock — Figma Portfolio Theme Controller
+ * XLock — Figma Portfolio Theme Controller
  * Smooth navigation, interactive showcase carousel, clipboard actions,
  * and direct download interception modal
  */

@@ -125,7 +125,7 @@ private struct OverviewTab: View {
                         .font(.system(size: 44))
                         .foregroundStyle(preferences.appAccent.color)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("X Lock")
+                        Text("XLock")
                             .font(.title2.bold())
                         Text("Watch your AI work. Touch nothing.")
                             .foregroundStyle(.secondary)
@@ -159,7 +159,7 @@ private struct OverviewTab: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(photoManager.photos.count) Intruder Photo\(photoManager.photos.count == 1 ? "" : "s") Captured")
                                 .font(.subheadline.bold())
-                            Text("View who tried to unlock your Mac directly inside X Lock.")
+                            Text("View who tried to unlock your Mac directly inside XLock.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -194,7 +194,7 @@ private struct OverviewTab: View {
                 .cornerRadius(12)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("How X Lock Works")
+                    Text("How XLock Works")
                         .font(.headline)
 
                     StepRow(
@@ -246,7 +246,7 @@ private struct LockAndUnlockTab: View {
                     Text("Apple Watch & Touch ID Unlock")
                         .font(.headline)
 
-                    Text("X Lock uses macOS LocalAuthentication to allow seamless unlock via Touch ID, Apple Watch, or your system password.")
+                    Text("XLock uses macOS LocalAuthentication to allow seamless unlock via Touch ID, Apple Watch, or your system password.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
@@ -409,7 +409,7 @@ private struct AutomationTab: View {
                     Text("Startup & Power")
                         .font(.headline)
 
-                    Toggle("Launch X Lock at Login", isOn: $preferences.launchAtLogin)
+                    Toggle("Launch XLock at Login", isOn: $preferences.launchAtLogin)
                     Text("Starts quietly in your menu bar when you log in.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -418,7 +418,7 @@ private struct AutomationTab: View {
                     Divider()
 
                     Toggle("Keep Mac Awake While Locked", isOn: $preferences.keepMacAwake)
-                    Text("Prevents display and system sleep while X Lock is active so AI coding agents, downloads, and builds never pause.")
+                    Text("Prevents display and system sleep while XLock is active so AI coding agents, downloads, and builds never pause.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(.leading, 20)
@@ -446,7 +446,7 @@ private struct AutomationTab: View {
                         .frame(width: 150)
                     }
 
-                    Text("Before locking automatically, X Lock shows a 10-second cancelable countdown on screen. Never triggers during active video or presentations.")
+                    Text("Before locking automatically, XLock shows a 10-second cancelable countdown on screen. Never triggers during active video or presentations.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -499,7 +499,7 @@ private struct DisplaysTab: View {
                         HStack(spacing: 8) {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .foregroundStyle(.orange)
-                            Text("Screen Recording permission is not granted. X Lock will use Clear Glass until granted.")
+                            Text("Screen Recording permission is not granted. XLock will use Clear Glass until granted.")
                                 .font(.caption)
                             Spacer()
                             Button("Grant") {
@@ -752,7 +752,7 @@ private struct IntruderPhotoTab: View {
                     )
                     .disabled(lockState.isLocked)
 
-                    Text("When someone fails Touch ID or password while locked, X Lock captures one photo with your Mac's camera. Cancelling never triggers it. Photos stay locally on your Mac.")
+                    Text("When someone fails Touch ID or password while locked, XLock captures one photo with your Mac's camera. Cancelling never triggers it. Photos stay locally on your Mac.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
@@ -902,7 +902,7 @@ private struct AppearanceTab: View {
                     }
                     .pickerStyle(.segmented)
 
-                    Text("Applies to X Lock Settings and prompts. The lock glass itself always stays dark for high contrast.")
+                    Text("Applies to XLock Settings and prompts. The lock glass itself always stays dark for high contrast.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -964,10 +964,10 @@ private struct PermissionsTab: View {
 
                 if !lockState.allPermissionsReady && preferences.hasPreviouslyGrantedPermissions {
                     VStack(alignment: .leading, spacing: 6) {
-                        Label("Seeing X Lock already enabled in System Settings after an update?", systemImage: "exclamationmark.triangle.fill")
+                        Label("Seeing XLock already enabled in System Settings after an update?", systemImage: "exclamationmark.triangle.fill")
                             .font(.caption.bold())
                             .foregroundStyle(.orange)
-                        Text("macOS invalidates ad-hoc signatures across app updates even while the toggle stays ON. Toggle X Lock OFF then ON in System Settings, or run the reset command:")
+                        Text("macOS invalidates ad-hoc signatures across app updates even while the toggle stays ON. Toggle XLock OFF then ON in System Settings, or run the reset command:")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                         HStack {
@@ -1083,7 +1083,7 @@ private struct PrivacyTab: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Verify Entitlements Yourself")
                         .font(.headline)
-                    Text("Run this command in Terminal to confirm X Lock has zero network entitlements:")
+                    Text("Run this command in Terminal to confirm XLock has zero network entitlements:")
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
@@ -1176,14 +1176,14 @@ private struct AdvancedTab: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Reset Settings")
                         .font(.headline)
-                    Text("Restore all X Lock shortcuts, glass preferences, reaction packs, and appearance options to their defaults.")
+                    Text("Restore all XLock shortcuts, glass preferences, reaction packs, and appearance options to their defaults.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
                     Button("Reset All Settings…", role: .destructive) {
                         showResetConfirm = true
                     }
-                    .alert("Reset all X Lock settings?", isPresented: $showResetConfirm) {
+                    .alert("Reset all XLock settings?", isPresented: $showResetConfirm) {
                         Button("Cancel", role: .cancel) {}
                         Button("Reset", role: .destructive) {
                             preferences.resetAll()

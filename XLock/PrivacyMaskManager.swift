@@ -85,7 +85,7 @@ final class PrivacyMaskManager {
             blur.layer?.cornerRadius = 10
             blur.layer?.masksToBounds = true
 
-            let badge = NSTextField(labelWithString: "🔒 \(ownerName) masked by X Lock")
+            let badge = NSTextField(labelWithString: "🔒 \(ownerName) masked by XLock")
             badge.font = .systemFont(ofSize: 12, weight: .semibold)
             badge.textColor = NSColor.white.withAlphaComponent(0.85)
             badge.alignment = .center

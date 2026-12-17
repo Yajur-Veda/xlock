@@ -6,7 +6,7 @@ APP_NAME="XLock"
 INSTALL_DIR="${INSTALL_DIR:-/Applications}"
 
 echo "=================================================="
-echo "            X Lock Installer for macOS            "
+echo "            XLock Installer for macOS            "
 echo "=================================================="
 
 if command -v brew >/dev/null 2>&1; then
@@ -16,7 +16,7 @@ if command -v brew >/dev/null 2>&1; then
   echo ""
 fi
 
-echo "→ Fetching latest X Lock release..."
+echo "→ Fetching latest XLock release..."
 JSON="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest")"
 VERSION="$(echo "$JSON" | grep '"tag_name"' | head -1 | sed 's/.*"tag_name": "\([^"]*\)".*/\1/')"
 
@@ -54,7 +54,7 @@ else
   exit 1
 fi
 
-echo "✓ X Lock ${VERSION} installed successfully."
+echo "✓ XLock ${VERSION} installed successfully."
 if codesign -dv "${INSTALL_DIR}/${APP_NAME}.app" 2>&1 | grep -q "Signature=adhoc"; then
   echo "→ Ad-hoc build detected: resetting stale TCC permissions so macOS prompts cleanly..."
   tccutil reset Accessibility com.shubhranshgupta.xlock 2>/dev/null || true
