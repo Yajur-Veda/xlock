@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>XLock uses local Bluetooth Low Energy to detect your paired Android/Wear OS watch for proximity unlock.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

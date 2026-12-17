@@ -56,6 +56,7 @@ struct SettingsView: View {
     @EnvironmentObject var preferences: Preferences
     @EnvironmentObject var photoManager: IntruderPhotoManager
     @EnvironmentObject var auditLog: SecurityAuditLog
+    @EnvironmentObject var androidWatchManager: AndroidWatchManager
 
     @State private var selectedTab: SettingsTab
 
@@ -235,8 +236,11 @@ private struct OverviewTab: View {
 
 private struct LockAndUnlockTab: View {
     @EnvironmentObject var preferences: Preferences
+    @EnvironmentObject var androidWatchManager: AndroidWatchManager
     @State private var testAuthResult: String?
     @State private var isTesting = false
+    @State private var androidTestResult: String?
+    @State private var isTestingAndroid = false
     @State private var watchStatus = Authenticator.shared.isWatchAvailable()
 
     var body: some View {
@@ -259,10 +263,104 @@ private struct LockAndUnlockTab: View {
 
                     Toggle("Tap to unlock with Android Watch", isOn: $preferences.androidWatchTapUnlock)
                         .font(.subheadline)
-                    Text("When enabled, touching the keyboard or trackpad while locked triggers unlock detection for compatible Android Wear OS companions.")
+                    Text("When enabled, touching the keyboard or trackpad while locked checks local Bluetooth proximity to your paired Android / Wear OS watch.")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .padding(.leading, 20)
+
+                    if preferences.androidWatchTapUnlock {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text(preferences.pairedAndroidWatchUUID.isEmpty
+                                     ? "No Android Watch paired"
+                                     : "Paired: \(preferences.pairedAndroidWatchName)")
+                                    .font(.caption.bold())
+                                    .foregroundStyle(preferences.pairedAndroidWatchUUID.isEmpty ? .orange : .green)
+                                Spacer()
+                                if !preferences.pairedAndroidWatchUUID.isEmpty {
+                                    Button("Unpair") {
+                                        preferences.pairedAndroidWatchUUID = ""
+                                        preferences.pairedAndroidWatchName = ""
+                                        androidTestResult = nil
+                                    }
+                                    .font(.caption)
+                                }
+                                Button(androidWatchManager.isScanning ? "Stop Scan" : "Scan for Watch") {
+                                    if androidWatchManager.isScanning {
+                                        androidWatchManager.stopScanning()
+                                    } else {
+                                        androidWatchManager.startScanning()
+                                    }
+                                }
+                                .font(.caption)
+                            }
+
+                            if !preferences.pairedAndroidWatchUUID.isEmpty {
+                                HStack {
+                                    Text("Unlock range: \(preferences.androidWatchRSSIThreshold) dBm")
+                                        .font(.caption2)
+                                    Slider(
+                                        value: Binding(
+                                            get: { Double(preferences.androidWatchRSSIThreshold) },
+                                            set: { preferences.androidWatchRSSIThreshold = Int($0) }
+                                        ),
+                                        in: -85 ... -45,
+                                        step: 1
+                                    )
+                                    .frame(width: 150)
+
+                                    Button(isTestingAndroid ? "Checking…" : "Test Android Watch") {
+                                        isTestingAndroid = true
+                                        androidTestResult = nil
+                                        androidWatchManager.verifyWatchProximity(
+                                            targetUUIDString: preferences.pairedAndroidWatchUUID,
+                                            minRSSI: preferences.androidWatchRSSIThreshold
+                                        ) { _, msg in
+                                            isTestingAndroid = false
+                                            androidTestResult = msg
+                                        }
+                                    }
+                                    .font(.caption)
+                                    .disabled(isTestingAndroid)
+                                }
+                            }
+
+                            if let androidTestResult {
+                                Text(androidTestResult)
+                                    .font(.caption2)
+                                    .foregroundStyle(androidTestResult.contains("Verified") ? .green : .orange)
+                            }
+
+                            if androidWatchManager.isScanning || !androidWatchManager.discoveredDevices.isEmpty {
+                                Text(androidWatchManager.discoveredDevices.isEmpty
+                                     ? "Scanning nearby Bluetooth devices… (\(androidWatchManager.stateDescription))"
+                                     : "Select your Wear OS Watch:")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+
+                                ForEach(androidWatchManager.discoveredDevices.prefix(6)) { dev in
+                                    HStack {
+                                        Text(dev.name)
+                                            .font(.caption)
+                                        Spacer()
+                                        Text("\(dev.rssi) dBm")
+                                            .font(.caption2.monospaced())
+                                            .foregroundStyle(.secondary)
+                                        Button("Pair") {
+                                            preferences.pairedAndroidWatchUUID = dev.id.uuidString
+                                            preferences.pairedAndroidWatchName = dev.name
+                                            androidWatchManager.stopScanning()
+                                        }
+                                        .font(.caption2)
+                                    }
+                                }
+                            }
+                        }
+                        .padding(10)
+                        .background(Color.secondary.opacity(0.08))
+                        .cornerRadius(8)
+                        .padding(.leading, 16)
+                    }
 
                     HStack(spacing: 8) {
                         Circle()

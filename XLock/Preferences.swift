@@ -151,6 +151,9 @@ final class Preferences: ObservableObject {
         static let allowSleepAfterAgentFinish = "allowSleepAfterAgentFinish"
         static let powerUnplugAlertEnabled = "powerUnplugAlertEnabled"
         static let hasPreviouslyGrantedPermissions = "hasPreviouslyGrantedPermissions"
+        static let pairedAndroidWatchUUID = "pairedAndroidWatchUUID"
+        static let pairedAndroidWatchName = "pairedAndroidWatchName"
+        static let androidWatchRSSIThreshold = "androidWatchRSSIThreshold"
     }
 
     @Published var keepMacAwake: Bool {
@@ -284,6 +287,18 @@ final class Preferences: ObservableObject {
         didSet { UserDefaults.standard.set(hasPreviouslyGrantedPermissions, forKey: Keys.hasPreviouslyGrantedPermissions) }
     }
 
+    @Published var pairedAndroidWatchUUID: String {
+        didSet { UserDefaults.standard.set(pairedAndroidWatchUUID, forKey: Keys.pairedAndroidWatchUUID) }
+    }
+
+    @Published var pairedAndroidWatchName: String {
+        didSet { UserDefaults.standard.set(pairedAndroidWatchName, forKey: Keys.pairedAndroidWatchName) }
+    }
+
+    @Published var androidWatchRSSIThreshold: Int {
+        didSet { UserDefaults.standard.set(androidWatchRSSIThreshold, forKey: Keys.androidWatchRSSIThreshold) }
+    }
+
     @Published var emergencyExitEnabled: Bool {
         didSet {
             UserDefaults.standard.set(emergencyExitEnabled, forKey: Keys.emergencyExitEnabled)
@@ -354,6 +369,9 @@ final class Preferences: ObservableObject {
         if defaults.object(forKey: Keys.notifyOnAgentFinish) == nil {
             defaults.set(true, forKey: Keys.notifyOnAgentFinish)
         }
+        if defaults.object(forKey: Keys.androidWatchRSSIThreshold) == nil {
+            defaults.set(-68, forKey: Keys.androidWatchRSSIThreshold)
+        }
 
         self.keepMacAwake = defaults.bool(forKey: Keys.keepMacAwake)
         self.launchAtLogin = LaunchAtLoginManager.isEnabled
@@ -420,6 +438,10 @@ final class Preferences: ObservableObject {
         self.allowSleepAfterAgentFinish = defaults.bool(forKey: Keys.allowSleepAfterAgentFinish)
         self.powerUnplugAlertEnabled = defaults.bool(forKey: Keys.powerUnplugAlertEnabled)
         self.hasPreviouslyGrantedPermissions = defaults.bool(forKey: Keys.hasPreviouslyGrantedPermissions)
+        self.pairedAndroidWatchUUID = defaults.string(forKey: Keys.pairedAndroidWatchUUID) ?? ""
+        self.pairedAndroidWatchName = defaults.string(forKey: Keys.pairedAndroidWatchName) ?? ""
+        let rssi = defaults.integer(forKey: Keys.androidWatchRSSIThreshold)
+        self.androidWatchRSSIThreshold = rssi < 0 ? rssi : -68
 
         if let data = defaults.data(forKey: Keys.activateHotkey),
            let combo = try? JSONDecoder().decode(HotkeyCombo.self, from: data) {
