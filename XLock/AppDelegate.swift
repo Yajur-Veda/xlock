@@ -447,8 +447,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
 
     func activateLock() {
         guard InputGuard.permissionsReady() else {
+            InputGuard.requestPermissions()
             showPermissionAlert()
-            showPreferences()
             return
         }
 
@@ -714,8 +714,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
     @objc func showOnboardingWizard() {
         lockState.recheckPermissions()
         if let window = onboardingWindow {
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
+            bringWindowToFront(window)
             return
         }
 
@@ -737,7 +736,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         window.collectionBehavior = [.moveToActiveSpace]
         window.delegate = self
         onboardingWindow = window
+        bringWindowToFront(window)
+    }
+
+    private func bringWindowToFront(_ window: NSWindow) {
+        NSApp.setActivationPolicy(.regular)
         window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
         NSApp.activate(ignoringOtherApps: true)
     }
 
@@ -750,8 +755,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         selectedSettingsTab = tab
 
         if let window = preferencesWindow {
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
+            bringWindowToFront(window)
             NotificationCenter.default.post(name: .xlockSelectSettingsTab, object: tab)
             return
         }
@@ -773,13 +777,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         window.delegate = self
         preferencesWindow = window
         applyWindowTheme()
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        bringWindowToFront(window)
     }
 
     // MARK: - Alerts
 
     private func showPermissionAlert() {
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+
         let alert = NSAlert()
         alert.messageText = "Permissions Required"
         alert.informativeText = """
@@ -788,9 +794,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
             """
         alert.alertStyle = .warning
         alert.addButton(withTitle: "Open Settings")
+        alert.addButton(withTitle: "Setup Wizard")
         alert.addButton(withTitle: "Cancel")
-        if alert.runModal() == .alertFirstButtonReturn {
+        let response = alert.runModal()
+        if response == .alertFirstButtonReturn {
             openPreferences(tab: .permissions)
+        } else if response == .alertSecondButtonReturn {
+            showOnboardingWizard()
+        } else if preferencesWindow == nil && onboardingWindow == nil {
+            NSApp.setActivationPolicy(.accessory)
         }
     }
 
@@ -869,6 +881,9 @@ extension AppDelegate: NSWindowDelegate {
             preferencesWindow = nil
         } else if notification.object as? NSWindow === onboardingWindow {
             onboardingWindow = nil
+        }
+        if preferencesWindow == nil && onboardingWindow == nil {
+            NSApp.setActivationPolicy(.accessory)
         }
     }
 
