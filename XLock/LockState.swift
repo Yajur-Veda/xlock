@@ -26,5 +26,8 @@ final class LockState: ObservableObject {
         accessibilityGranted = InputGuard.accessibilityGranted()
         inputMonitoringGranted = InputGuard.inputMonitoringGranted()
         cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
+        if accessibilityGranted && inputMonitoringGranted {
+            Preferences.shared.hasPreviouslyGrantedPermissions = true
+        }
     }
 }

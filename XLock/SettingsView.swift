@@ -899,6 +899,8 @@ private struct AppearanceTab: View {
 
 private struct PermissionsTab: View {
     @EnvironmentObject var lockState: LockState
+    @EnvironmentObject var preferences: Preferences
+    @State private var copiedReset = false
 
     var body: some View {
         ScrollView {
@@ -908,6 +910,34 @@ private struct PermissionsTab: View {
                 Text("Clear Glass only requires Accessibility and Input Monitoring. Screen Recording and Camera are optional.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+
+                if !lockState.allPermissionsReady && preferences.hasPreviouslyGrantedPermissions {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label("Seeing X Lock already enabled in System Settings after an update?", systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption.bold())
+                            .foregroundStyle(.orange)
+                        Text("macOS invalidates ad-hoc signatures across app updates even while the toggle stays ON. Toggle X Lock OFF then ON in System Settings, or run the reset command:")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        HStack {
+                            Text("tccutil reset All com.shubhranshgupta.xlock")
+                                .font(.caption2.monospaced())
+                                .padding(6)
+                                .background(Color.black.opacity(0.12))
+                                .cornerRadius(6)
+                            Button(copiedReset ? "Copied!" : "Copy") {
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString("tccutil reset All com.shubhranshgupta.xlock", forType: .string)
+                                copiedReset = true
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { copiedReset = false }
+                            }
+                            .font(.caption2)
+                        }
+                    }
+                    .padding(10)
+                    .background(Color.orange.opacity(0.12))
+                    .cornerRadius(10)
+                }
 
                 PermissionRow(
                     title: "Accessibility",
