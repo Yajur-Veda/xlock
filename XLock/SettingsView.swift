@@ -55,6 +55,7 @@ struct SettingsView: View {
     @EnvironmentObject var lockState: LockState
     @EnvironmentObject var preferences: Preferences
     @EnvironmentObject var photoManager: IntruderPhotoManager
+    @EnvironmentObject var auditLog: SecurityAuditLog
 
     @State private var selectedTab: SettingsTab
 
@@ -944,6 +945,8 @@ private struct PermissionsTab: View {
 // MARK: - Privacy & Security Tab
 
 private struct PrivacyTab: View {
+    @EnvironmentObject var preferences: Preferences
+    @EnvironmentObject var auditLog: SecurityAuditLog
     @State private var copied = false
     private let verifyCommand = "codesign -d --entitlements :- /Applications/XLock.app"
 
@@ -988,6 +991,56 @@ private struct PrivacyTab: View {
                             copied = true
                             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                                 copied = false
+                            }
+                        }
+                    }
+                }
+                .padding(14)
+                .background(Color.secondary.opacity(0.08))
+                .cornerRadius(12)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Tamper-Proof Power Alert")
+                        .font(.headline)
+
+                    Toggle("Sound alarm if charger is unplugged while locked", isOn: $preferences.powerUnplugAlertEnabled)
+                    Text("Triggers an alert sound, red border flash, and intruder photo (if enabled) when power is disconnected.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .padding(.leading, 20)
+                }
+                .padding(14)
+                .background(Color.secondary.opacity(0.08))
+                .cornerRadius(12)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("Local Session Audit Log (\(auditLog.events.count))")
+                            .font(.headline)
+                        Spacer()
+                        Button("Clear Log") { auditLog.clear() }
+                            .disabled(auditLog.events.isEmpty)
+                    }
+
+                    if auditLog.events.isEmpty {
+                        Text("No security events recorded yet.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(auditLog.events.prefix(15)) { event in
+                            HStack(spacing: 8) {
+                                Text(event.kind)
+                                    .font(.caption2.bold())
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(Color.secondary.opacity(0.18))
+                                    .cornerRadius(4)
+                                Text(event.detail)
+                                    .font(.caption)
+                                Spacer()
+                                Text(event.timestamp, style: .time)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
                             }
                         }
                     }

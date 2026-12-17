@@ -149,6 +149,7 @@ final class Preferences: ObservableObject {
         static let showAgentStatusHUD = "showAgentStatusHUD"
         static let notifyOnAgentFinish = "notifyOnAgentFinish"
         static let allowSleepAfterAgentFinish = "allowSleepAfterAgentFinish"
+        static let powerUnplugAlertEnabled = "powerUnplugAlertEnabled"
     }
 
     @Published var keepMacAwake: Bool {
@@ -272,6 +273,10 @@ final class Preferences: ObservableObject {
 
     @Published var allowSleepAfterAgentFinish: Bool {
         didSet { UserDefaults.standard.set(allowSleepAfterAgentFinish, forKey: Keys.allowSleepAfterAgentFinish) }
+    }
+
+    @Published var powerUnplugAlertEnabled: Bool {
+        didSet { UserDefaults.standard.set(powerUnplugAlertEnabled, forKey: Keys.powerUnplugAlertEnabled) }
     }
 
     @Published var emergencyExitEnabled: Bool {
@@ -408,6 +413,7 @@ final class Preferences: ObservableObject {
         self.showAgentStatusHUD = defaults.bool(forKey: Keys.showAgentStatusHUD)
         self.notifyOnAgentFinish = defaults.bool(forKey: Keys.notifyOnAgentFinish)
         self.allowSleepAfterAgentFinish = defaults.bool(forKey: Keys.allowSleepAfterAgentFinish)
+        self.powerUnplugAlertEnabled = defaults.bool(forKey: Keys.powerUnplugAlertEnabled)
 
         if let data = defaults.data(forKey: Keys.activateHotkey),
            let combo = try? JSONDecoder().decode(HotkeyCombo.self, from: data) {
@@ -457,6 +463,7 @@ final class Preferences: ObservableObject {
         showAgentStatusHUD = true
         notifyOnAgentFinish = true
         allowSleepAfterAgentFinish = false
+        powerUnplugAlertEnabled = false
         emergencyExitEnabled = false
         activateHotkey = HotkeyCombo.activate
         unlockHotkey = HotkeyCombo.unlock

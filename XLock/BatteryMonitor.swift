@@ -6,15 +6,24 @@ final class BatteryMonitor {
     static let shared = BatteryMonitor()
 
     private var timer: Timer?
+    private var lastPluggedIn: Bool?
     var onPowerStateChanged: (() -> Void)?
+    var onPowerUnplugged: (() -> Void)?
 
     private init() {}
 
     func startMonitoring() {
         stopMonitoring()
-        timer = Timer.scheduledTimer(withTimeInterval: 15.0, repeats: true) { [weak self] _ in
+        lastPluggedIn = currentBatteryInfo()?.isPluggedIn
+        timer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.onPowerStateChanged?()
+                guard let self else { return }
+                let nowPlugged = self.currentBatteryInfo()?.isPluggedIn
+                if let prev = self.lastPluggedIn, let curr = nowPlugged, prev == true, curr == false {
+                    self.onPowerUnplugged?()
+                }
+                self.lastPluggedIn = nowPlugged
+                self.onPowerStateChanged?()
             }
         }
     }
