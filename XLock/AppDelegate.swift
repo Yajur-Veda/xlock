@@ -389,6 +389,21 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
             guard let self, self.mirrorOverlay != nil else { return }
             self.applyEffectiveWardLook()
         }
+        BatteryMonitor.shared.onPowerUnplugged = { [weak self] in
+            guard let self, self.mirrorOverlay != nil, Preferences.shared.powerUnplugAlertEnabled else { return }
+            SecurityAuditLog.shared.record(kind: "Power Tamper", detail: "Charger unplugged while locked")
+            NSSound(named: "Sosumi")?.play()
+            self.intruderAlert?.trigger(
+                on: NSScreen.main ?? NSScreen.screens.first,
+                pack: .grumpyOldMan,
+                cooldown: 0.5,
+                customSoundPath: ""
+            )
+            if Preferences.shared.intruderPhotoEnabled {
+                self.sessionIntruderPhotoCount += 1
+                IntruderPhotoManager.shared.capturePhoto()
+            }
+        }
         BatteryMonitor.shared.startMonitoring()
     }
 
@@ -501,6 +516,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
             guard let self, !self.isAuthenticating else { return }
             guard ProcessInfo.processInfo.systemUptime - self.lockedAt > self.gracePeriod else { return }
             let prefs = Preferences.shared
+            SecurityAuditLog.shared.record(kind: "Keyboard", detail: "Blocked keystroke attempt while locked")
             self.mirrorOverlay?.showIntrusionReaction(
                 pack: prefs.reactionPack,
                 customImagePath: prefs.customReactionImagePath
@@ -513,6 +529,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
             guard let self, !self.isAuthenticating else { return }
             guard ProcessInfo.processInfo.systemUptime - self.lockedAt > self.gracePeriod else { return }
             let prefs = Preferences.shared
+            SecurityAuditLog.shared.record(kind: "Pointer", detail: "Blocked mouse/trackpad attempt while locked")
             self.mirrorOverlay?.showIntrusionReaction(
                 pack: prefs.reactionPack,
                 customImagePath: prefs.customReactionImagePath
@@ -549,6 +566,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
 
         lockedAt = ProcessInfo.processInfo.systemUptime
         lockState.isLocked = true
+        SecurityAuditLog.shared.record(kind: "Lock", detail: "Activated (\(effectiveLook.title))")
     }
 
     func deactivateLock() {
@@ -575,6 +593,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
         updateMenuTitles()
         unlockMenuItem?.isEnabled = false
         lockState.isLocked = false
+        SecurityAuditLog.shared.record(kind: "Unlock", detail: "Lock deactivated")
 
         if capturedCount > 0 {
             showPostUnlockPhotoAlert(count: capturedCount)
@@ -658,8 +677,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
                 for o in self.secondaryOverlays { o.window.level = shield }
 
                 if Preferences.shared.intruderPhotoEnabled, self.shouldCapturePhoto(for: evalError) {
+                    SecurityAuditLog.shared.record(kind: "Auth Failed", detail: "Failed unlock attempt (photo captured)")
                     self.sessionIntruderPhotoCount += 1
                     IntruderPhotoManager.shared.capturePhoto()
+                } else if self.shouldCapturePhoto(for: evalError) {
+                    SecurityAuditLog.shared.record(kind: "Auth Failed", detail: "Failed unlock attempt")
                 }
             }
         }
@@ -738,6 +760,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, NSMenu
             .environmentObject(lockState)
             .environmentObject(Preferences.shared)
             .environmentObject(IntruderPhotoManager.shared)
+            .environmentObject(SecurityAuditLog.shared)
 
         let hosting = NSHostingController(rootView: root)
         let window = NSWindow(contentViewController: hosting)
