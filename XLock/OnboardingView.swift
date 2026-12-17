@@ -8,6 +8,7 @@ struct OnboardingView: View {
     let onComplete: () -> Void
 
     @State private var dryRunStatus: (ok: Bool, message: String)?
+    @State private var copiedReset = false
     private let timer = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
 
     var body: some View {
@@ -72,6 +73,27 @@ struct OnboardingView: View {
                 Text("Clear Glass works immediately with just these two. Screen Recording (Live Glass) and Camera (Intruder Photo) are optional in Settings.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+
+                if !lockState.allPermissionsReady && preferences.hasPreviouslyGrantedPermissions {
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
+                            .foregroundStyle(.orange)
+                        Text("Updated X Lock? If System Settings already shows them ON, toggle them OFF → ON or reset:")
+                            .font(.caption2)
+                            .foregroundStyle(.orange)
+                        Spacer()
+                        Button(copiedReset ? "Copied!" : "Copy Reset Cmd") {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString("tccutil reset All com.shubhranshgupta.xlock", forType: .string)
+                            copiedReset = true
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { copiedReset = false }
+                        }
+                        .font(.caption2)
+                    }
+                    .padding(8)
+                    .background(Color.orange.opacity(0.12))
+                    .cornerRadius(8)
+                }
             }
 
             Spacer()

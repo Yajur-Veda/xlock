@@ -150,6 +150,7 @@ final class Preferences: ObservableObject {
         static let notifyOnAgentFinish = "notifyOnAgentFinish"
         static let allowSleepAfterAgentFinish = "allowSleepAfterAgentFinish"
         static let powerUnplugAlertEnabled = "powerUnplugAlertEnabled"
+        static let hasPreviouslyGrantedPermissions = "hasPreviouslyGrantedPermissions"
     }
 
     @Published var keepMacAwake: Bool {
@@ -277,6 +278,10 @@ final class Preferences: ObservableObject {
 
     @Published var powerUnplugAlertEnabled: Bool {
         didSet { UserDefaults.standard.set(powerUnplugAlertEnabled, forKey: Keys.powerUnplugAlertEnabled) }
+    }
+
+    @Published var hasPreviouslyGrantedPermissions: Bool {
+        didSet { UserDefaults.standard.set(hasPreviouslyGrantedPermissions, forKey: Keys.hasPreviouslyGrantedPermissions) }
     }
 
     @Published var emergencyExitEnabled: Bool {
@@ -414,6 +419,7 @@ final class Preferences: ObservableObject {
         self.notifyOnAgentFinish = defaults.bool(forKey: Keys.notifyOnAgentFinish)
         self.allowSleepAfterAgentFinish = defaults.bool(forKey: Keys.allowSleepAfterAgentFinish)
         self.powerUnplugAlertEnabled = defaults.bool(forKey: Keys.powerUnplugAlertEnabled)
+        self.hasPreviouslyGrantedPermissions = defaults.bool(forKey: Keys.hasPreviouslyGrantedPermissions)
 
         if let data = defaults.data(forKey: Keys.activateHotkey),
            let combo = try? JSONDecoder().decode(HotkeyCombo.self, from: data) {

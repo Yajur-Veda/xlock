@@ -31,6 +31,18 @@ echo "==========================================="
 echo "Building X Lock (XLock) ${VERSION}..."
 echo "==========================================="
 
+SIGN_IDENTITY="${CODE_SIGN_IDENTITY:-}"
+if [[ -z "$SIGN_IDENTITY" ]]; then
+  AUTO_ID="$(security find-identity -v -p codesigning 2>/dev/null | grep -E "Developer ID Application|Apple Development" | head -1 | sed -n 's/.*"\(.*\)".*/\1/' || true)"
+  if [[ -n "$AUTO_ID" ]]; then
+    SIGN_IDENTITY="$AUTO_ID"
+    echo "→ Using signing identity: $SIGN_IDENTITY"
+  else
+    SIGN_IDENTITY="-"
+    echo "→ Using ad-hoc signing identity (-)"
+  fi
+fi
+
 rm -rf "$ROOT/build"
 "$XCODEBUILD" \
   -project XLock.xcodeproj \
@@ -44,6 +56,14 @@ rm -rf "$ROOT/build"
 if [[ ! -d "$APP" ]]; then
   echo "Build failed — $APP not found" >&2
   exit 1
+fi
+
+if [[ "$SIGN_IDENTITY" != "-" ]]; then
+  echo "→ Re-signing $APP with $SIGN_IDENTITY..."
+  codesign --force --deep --options runtime \
+    --entitlements "$ROOT/XLock/XLock.entitlements" \
+    --sign "$SIGN_IDENTITY" \
+    "$APP"
 fi
 
 echo "→ Packaging ZIP archive..."

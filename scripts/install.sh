@@ -55,5 +55,10 @@ else
 fi
 
 echo "✓ X Lock ${VERSION} installed successfully."
+if codesign -dv "${INSTALL_DIR}/${APP_NAME}.app" 2>&1 | grep -q "Signature=adhoc"; then
+  echo "→ Ad-hoc build detected: resetting stale TCC permissions so macOS prompts cleanly..."
+  tccutil reset Accessibility com.shubhranshgupta.xlock 2>/dev/null || true
+  tccutil reset ListenEvent com.shubhranshgupta.xlock 2>/dev/null || true
+fi
 echo "  Launch from Applications or run: open -a ${APP_NAME}"
 open -a "$APP_NAME" 2>/dev/null || true
