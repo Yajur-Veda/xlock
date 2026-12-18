@@ -135,7 +135,7 @@
           installSec.scrollIntoView({ behavior: 'smooth' });
         }
 
-        const curlCmd = 'curl -fsSL https://raw.githubusercontent.com/shubhransh-gupta/xlock/main/scripts/install.sh | bash';
+        const curlCmd = 'curl -fsSL https://raw.githubusercontent.com/Yajur-Veda/xlock/main/scripts/install.sh | bash';
         try {
           await navigator.clipboard.writeText(curlCmd);
           preferCurlBtn.innerHTML = '<span>✓ Copied! Switching...</span>';

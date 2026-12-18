@@ -89,10 +89,10 @@ cask "xlock" do
   version "${VERSION}"
   sha256 "${PKG_SHA256}"
 
-  url "https://github.com/shubhransh-gupta/xlock/releases/download/v#{version}/XLock-#{version}.pkg"
+  url "https://github.com/Yajur-Veda/xlock/releases/download/v#{version}/XLock-#{version}.pkg"
   name "XLock"
   desc "Lock keyboard & mouse behind Clear Glass or Live Glass for AI botsitting"
-  homepage "https://github.com/shubhransh-gupta/xlock"
+  homepage "https://github.com/Yajur-Veda/xlock"
 
   livecheck do
     url :url
