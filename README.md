@@ -6,9 +6,9 @@
 
 **Watch your AI work. Touch nothing.**
 
-[![Release](https://img.shields.io/github/v/release/shubhransh-gupta/xlock?style=flat-square&label=download)](https://github.com/shubhransh-gupta/xlock/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Yajur-Veda/xlock?style=flat-square&label=download)](https://github.com/Yajur-Veda/xlock/releases/latest)
 [![Homebrew](https://img.shields.io/badge/homebrew-cask-orange?style=flat-square)](https://github.com/shubhransh-gupta/homebrew-tap)
-[![Platform](https://img.shields.io/badge/platform-macOS%20Sonoma%2014+-lightgrey.svg?style=flat-square)](https://github.com/shubhransh-gupta/xlock)
+[![Platform](https://img.shields.io/badge/platform-macOS%20Sonoma%2014+-lightgrey.svg?style=flat-square)](https://github.com/Yajur-Veda/xlock)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 
 🌐 **Website:** [xlock.vercel.app](https://xlock.vercel.app)
@@ -35,10 +35,10 @@ brew install --cask shubhransh-gupta/tap/xlock
 ### One-line curl installer
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/shubhransh-gupta/xlock/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Yajur-Veda/xlock/main/scripts/install.sh | bash
 ```
 
-Or download the `.pkg` or `.zip` directly from [Releases](https://github.com/shubhransh-gupta/xlock/releases/latest).
+Or download the `.pkg` or `.zip` directly from [Releases](https://github.com/Yajur-Veda/xlock/releases/latest).
 
 ---
 
